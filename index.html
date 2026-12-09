@@ -732,6 +732,25 @@ if ('serviceWorker' in navigator) {
     return [a0 + '\u0001' + (localStorage.getItem('rte_pin_' + a0) || '')].concat(args.slice(1));
   }
   function isPinErr(e) { return /PIN_(SETUP|WRONG)/.test(String((e && e.message) || e || '')); }
+  function isNotLead(e) { return /NOT_LEAD/.test(String((e && e.message) || e || '')); }
+  /** This name isn't marked as a crew leader (App Settings column C): back to the sign-in screen on "Check my hours". */
+  function notLead(e) {
+    var m = String((e && e.message) || e || '').replace(/^.*NOT_LEAD:\s*/, '');
+    try { goHome(); } catch (x) {}
+    setTimeout(function () { setupMode = 'self'; if (!$('setup').classList.contains('hide')) setMode('self'); toast(m, true); }, 400);
+  }
+  /** Name list on the sign-in screen: crew leader side shows only crew leaders (once any are marked); "Check my hours" shows everyone. */
+  function setupNames() {
+    var all = (state && state.roster) || [], L = (state && state.leads) || [];
+    return setupMode === 'lead' && !(state && state.approver) && L.length ? all.filter(function (n) { return L.indexOf(n) > -1; }) : all;
+  }
+  function fillNames(pick) {
+    var names = setupNames();
+    if (pick && names.indexOf(pick) < 0) pick = '';
+    $('leaderSelect').innerHTML = '<option value="">Select your name…</option>' + names.map(function (n) {
+      return '<option' + (n === pick ? ' selected' : '') + '>' + esc(n) + '</option>';
+    }).join('');
+  }
   var pendingName = '';
   /** The server didn't accept this phone's PIN: ask for it again. */
   function needPin() {
@@ -753,6 +772,7 @@ if ('serviceWorker' in navigator) {
       .withFailureHandler(function (e) {
         busy(false);
         if (fn === 'getState' && !args[1] && isNetErr(e) && goOffline(args[0])) return;
+        if (isNotLead(e)) { notLead(e); return; }
         if (isPinErr(e)) { needPin(); return; }
         toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true);
       });
@@ -1048,6 +1068,7 @@ if ('serviceWorker' in navigator) {
           setTimeout(flushQueue, 2500); return;
         }
         if (isNetErr(e)) { queue.forEach(function (x) { x.live = false; }); saveQueue(); return; }      // no signal: keep them, show the banner, try again later
+        if (isNotLead(e)) { queue.shift(); saveQueue(); renderQueue(); notLead(e); return; }
         if (isPinErr(e)) { renderQueue(); needPin(); return; }   // keep the punch; send it after the PIN is entered
         queue.shift(); saveQueue();                      // the server refused it: tell them and move on
         toast((q.live ? 'Not saved: ' : 'A saved punch (' + q.label + ') could not be sent: ') + ((e && e.message) || e), true);
@@ -2058,10 +2079,7 @@ if ('serviceWorker' in navigator) {
     $('mainView').classList.add('hide'); $('setup').classList.remove('hide'); $('leaderLabel').textContent = '';
     memberMode();
     if (wasSetup && $('leaderSelect').options.length > 1) return;      // don't wipe a PIN being typed
-    var pick = pendingName || leader;
-    $('leaderSelect').innerHTML = '<option value="">Select your name…</option>' + state.roster.map(function (n) {
-      return '<option' + (n === pick ? ' selected' : '') + '>' + esc(n) + '</option>';
-    }).join('');
+    fillNames(pendingName || leader);
     pinPrep();
   }
   /** After a name is picked: ask for the PIN, or to create one the first time. */
@@ -2108,7 +2126,7 @@ if ('serviceWorker' in navigator) {
       })
       .withFailureHandler(function (e) {
         busy(false); $('pinInput').value = ''; $('pinInput2').value = '';
-        var m = (e && e.message) || String(e);
+        var m = ((e && e.message) || String(e)).replace(/^.*NOT_LEAD:\s*/, '');
         if (isNetErr(e)) { $('pinInput').value = pin; offlineSignIn(v, pin); return; }
         if (/doesn't have a PIN yet/.test(m)) { pinMode = 'create'; try { localStorage.removeItem('rte_ps_' + v); } catch (x) {} showPinBox(); }
         toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : m, true);
@@ -2125,6 +2143,7 @@ if ('serviceWorker' in navigator) {
     $('setupLabel').textContent = m === 'self' ? 'Your name' : (state && state.approver ? 'Crew leader or crew member (any name)' : 'Crew leader');
     $('setupNote').innerHTML = m === 'self' ? 'This phone remembers you, so next time it opens straight to your hours.' : 'This phone remembers your name and PIN. To change it later, tap your name at the top, or <b>More › Switch crew leader</b>.';
     memberMode();
+    if (state && state.roster) fillNames($('leaderSelect').value);
     pinPrep();
   }
   /** Read-only weekly hours for one person (their own PIN, or an owner PIN). */
