@@ -235,6 +235,18 @@
 
   #stopList .status a, #stopList .status a:visited { color:inherit; text-decoration:none; }
   #stopList .editlink { color:var(--dark) !important; text-decoration:none; font-weight:600; }
+
+  /* Header to match the design: plain title, date as text, white name pill */
+  header { background:#F2F5F9; border-bottom:0; box-shadow:none; padding:12px 16px 8px; }
+  .hdr .ttl b { font-size:17px; font-weight:800; letter-spacing:0; text-transform:none; color:var(--deep); line-height:1.25; }
+  header .sub { font-size:13px; color:#5B6670; margin-top:1px; }
+  header .sub > span { position:relative; display:inline-flex; align-items:center; gap:4px; }
+  header .sub > span:has(#dayPick:not(.hide)) #dateLabel { display:inline; }
+  header .sub > span:has(#dayPick:not(.hide))::after { content:''; width:5px; height:5px; border-right:1.6px solid #5B6670; border-bottom:1.6px solid #5B6670; transform:rotate(45deg) translateY(-2px); margin-left:3px; }
+  #dayPick:not(.hide) { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; opacity:0; border:0; cursor:pointer; }
+  .leadChip { background:#fff; border:1px solid #C9D6E4; font-weight:600; gap:6px; }
+  .leadChip svg { flex:none; }
+  body.compactHdr .hdr .treeMark, .hdr > img { width:38px; height:38px; }
 </style>
 </head>
 <body>
@@ -345,6 +357,11 @@
   var queue = JSON.parse(localStorage.getItem('rte_queue') || '[]'), flushing = false;
   queue.forEach(function (q) { delete q.locWait; });
 
+  function shortDay(d, fallback) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+    if (!m) return fallback || '';
+    try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) { return fallback || ''; }
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function $(id) { return document.getElementById(id); }
   function toast(msg, isErr) {
@@ -816,7 +833,7 @@
     $('homeBtn').classList.toggle('hide', !s.approver);      // Home is for owners, managers and office only
     $('mgrOutBtn').classList.toggle('hide', !s.mgrLogin);
     if (s.approver) $('mgrLoginCard').classList.add('hide');
-    $('dateLabel').textContent = s.isToday ? s.todayLabel : 'Viewing ' + s.dayLabel;
+    $('dateLabel').textContent = (s.isToday ? '' : 'Viewing ') + shortDay(s.day, s.isToday ? s.todayLabel : s.dayLabel);
     var dp = $('dayPick');
     if (s.canPast || (s.viewFrom && leader)) { dp.classList.remove('hide'); dp.value = s.day; dp.max = s.today; dp.min = s.viewFrom || ''; } else dp.classList.add('hide');
     document.body.classList.toggle('ro', !!s.readOnly);
@@ -832,7 +849,7 @@
     if (!leader || s.roster.indexOf(leader) === -1) { if (!selfShown) showSetup(); renderApprovals(); return; }
     if (selfShown) return;                 // looking at "my hours": don't pop the crew screen back up
     $('setup').classList.add('hide'); $('mainView').classList.remove('hide');
-    $('leaderLabel').innerHTML = '<button class="leadChip" onclick="showSetup()" aria-label="Switch crew leader"><span>' + esc(leader) + '</span> ▾</button>';
+    $('leaderLabel').innerHTML = '<button class="leadChip" onclick="showSetup()" aria-label="Switch crew leader"><span>' + esc(leader) + '</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
     renderForgot(); renderOT();
     if (!s.isToday) {          // past day: show exactly who was on this leader's crew that day
       crew = uniq([leader].concat(s.entries.filter(function (e) { return e.leader === leader; }).map(function (e) { return e.employee; })));
