@@ -475,6 +475,33 @@ if ('serviceWorker' in navigator) {
   .dayCard .mutedB { color:#5B6670 !important; font-weight:600; }
   .liveTxt { color:#2E8B57; font-weight:700; }
   .hrsFoot { text-align:center; font-size:12.5px; }
+
+  /* ===== Next stop (2026 look) ===== */
+  .nextCard { display:flex; flex-direction:column; gap:6px; }
+  .nsHead { display:flex; flex-direction:column; gap:2px; margin-bottom:8px; }
+  .nsEye { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#2F6DAA; }
+  .nsTitle { font-size:20px; font-weight:800; color:var(--deep); }
+  .seg3 { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; background:#EEF2F6; border-radius:16px; padding:4px; }
+  .seg3 button { width:auto; min-height:0; height:52px; margin:0; padding:0; border:0; border-radius:12px; background:transparent; color:#5B6670; font-size:14px; font-weight:700;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+  .seg3 button svg { width:19px; height:19px; }
+  .seg3 button.on { background:#fff; color:var(--deep); box-shadow:0 1px 3px rgba(26,43,64,.12); }
+  .seg3 button.on svg { color:#2E8B57; }
+  .nsLbl { font-size:13px; font-weight:700; color:var(--deep); margin:12px 0 2px; } .nsLbl .opt { color:#7A8794; font-weight:500; }
+  .nsInput { display:flex; align-items:center; gap:10px; border:1.5px solid #D5DDE6; border-radius:16px; background:#fff; padding:0 14px; height:56px; transition:border-color .15s, box-shadow .15s; }
+  .nsInput:focus-within { border-color:#2F6DAA; box-shadow:0 0 0 4px rgba(47,109,170,.12); }
+  .nsInput .nsIc { color:#8A97A6; display:flex; } .nsInput .nsIc svg { width:20px; height:20px; }
+  .nsInput input { flex:1; min-width:0; border:0 !important; outline:0; box-shadow:none !important; padding:0; height:100%; font-size:17px; font-weight:600; background:transparent; }
+  .nsBack { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; font-size:12px; color:#5B6670; font-weight:600; }
+  .nsBack button { width:auto; min-height:0; height:30px; margin:0; padding:0 12px; border:0; border-radius:15px; background:#EEF3F9; color:var(--deep); font-size:13px; font-weight:600; }
+  .nextCard .chip.offChip { opacity:.55; padding:6px 12px; }
+  .nextCard .arriveBtn { display:flex; align-items:center; justify-content:center; gap:8px; height:58px; padding:0; margin-top:14px; border-radius:16px; background:#1E7B4C; font-size:17px; box-shadow:0 6px 14px rgba(30,123,76,.25); }
+  .nextCard .arriveBtn:disabled { background:#E7EBF0; color:#9AA6B2; box-shadow:none; }
+  .nsHint { font-size:12.5px; color:#6A7785; margin-top:8px; line-height:1.4; }
+
+  /* Clock button: always a true circle, even when the bar's columns are narrower than the button */
+  #tabbar .clockWrap { overflow:visible; min-width:0; }
+  #tabbar .clockBtn { flex:0 0 72px; width:72px !important; height:72px !important; min-width:72px; max-width:72px; aspect-ratio:1 / 1; box-sizing:border-box; padding:0 !important; border-radius:50% !important; -webkit-appearance:none; appearance:none; }
 </style>
 </head>
 <body>
@@ -1562,24 +1589,32 @@ if ('serviceWorker' in navigator) {
       return;
     }
     c.className = 'card punch nextCard';
-    renderSide();
     var on = onClock();
     if (stopCrewSel === null) stopCrewSel = on.slice();
-    var seg = function (t, label) { return '<button class="' + (stopType === t ? 'on' : '') + '" onclick="setType(\'' + t + '\')">' + label + '</button>'; };
-    c.innerHTML = '<h2>Next stop</h2>' +
-      '<div class="seg">' + seg('Job', 'Job') + seg('Dump', 'Dump') + seg('Indirect', 'Indirect') + '</div>' +
-      '<label for="stopName">' + (stopType === 'Job' ? 'Job name' : stopType === 'Dump' ? 'Dump site (optional)' : 'What is it for?') + '</label>' +
-      '<input type="text" id="stopName" placeholder="' + (stopType === 'Job' ? 'Customer or property' : stopType === 'Dump' ? 'e.g. green waste yard' : 'e.g. equipment repair, training') + '">' +
-      (stopType === 'Job' ? deptHtml('stopDept', 'GTC') + treatHtml('stopTreat', '', 'GTC') : '') +
-      '<label>' + (stopType === 'Dump' ? 'Who\'s going to the dump?' : 'Crew on this ' + typeWord(stopType)) + '</label>' +
+    var ico = { Job: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6 8h-4l5 6H5l5-6H6z"/><path d="M12 17v4"/></svg>',
+      Dump: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
+      Indirect: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>' };
+    var seg = function (t, label) { return '<button type="button" class="' + (stopType === t ? 'on' : '') + '" onclick="setType(\'' + t + '\')">' + ico[t] + label + '</button>'; };
+    var earlier = stopType === 'Job' ? jobNames() : [];
+    var off = crew.filter(function (n) { return on.indexOf(n) === -1; });
+    var pin = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+    c.innerHTML = '<div class="nsHead"><span class="nsEye">Next stop</span><span class="nsTitle">Where\'s the crew headed?</span></div>' +
+      '<div class="seg3">' + seg('Job', 'Job') + seg('Dump', 'Dump') + seg('Indirect', 'Indirect') + '</div>' +
+      '<div class="nsLbl">' + (stopType === 'Job' ? 'Job name' : stopType === 'Dump' ? 'Dump site <span class="opt">(optional)</span>' : 'What is it for?') + '</div>' +
+      '<div class="nsInput"><span class="nsIc">' + ico[stopType] + '</span><input type="text" id="stopName" value="' + esc(stopNameDraft) + '" oninput="stopNameDraft=this.value" autocomplete="off" placeholder="' +
+        (stopType === 'Job' ? 'Customer or property' : stopType === 'Dump' ? 'e.g. green waste yard' : 'e.g. equipment repair, training') + '"></div>' +
+      (earlier.length ? '<div class="nsBack"><span>Back to</span>' + earlier.map(function (n) { return '<button type="button" onclick="pickEarlier(this)" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' : '') +
+      (stopType === 'Job' && state.canDept ? deptHtml('stopDept', 'GTC') + treatHtml('stopTreat', '', 'GTC') : '') +
+      '<div class="nsLbl">' + (stopType === 'Dump' ? 'Who\'s going to the dump?' : 'Crew on this ' + typeWord(stopType)) + '</div>' +
       (on.length ? crewChips(on, function (n) { return stopType !== 'Dump' && stopCrewSel.indexOf(n) > -1; }, 'arcrew') : '<p class="muted">Clock the crew in for the day first.</p>') +
-      (function () { var off = crew.filter(function (n) { return on.indexOf(n) === -1; });
-        return off.length ? '<div class="chips">' + off.map(function (n) { return '<span class="chip" style="opacity:.55">' + esc(n) + ' · not clocked in</span>'; }).join('') + '</div>'
-          : (crew.length <= 1 ? '<p class="muted">Only you are on today\'s crew. Tap “+ Add” at the top to add crew members, then clock them in.</p>' : ''); })() +
-      '<button class="big go" onclick="doArrive()"' + (on.length ? '' : ' disabled') + '>' + (stopType === 'Job' ? 'Arrive at Job' : stopType === 'Dump' ? 'Start Dump Run' : 'Start Indirect Time') + '</button>' +
-      '<p class="muted">' + (stopType === 'Dump' ? 'Drive time to the dump counts as dump time. When you end the run, split it across today\'s jobs by job time, or charge it all to one job.' :
-        'Drive time from the last stop (or from clock-in) is added to this ' + typeWord(stopType) + ' automatically.') + '</p>' + yardHtml();
+      (off.length ? '<div class="chips">' + off.map(function (n) { return '<span class="chip offChip">' + esc(n) + ' · not clocked in</span>'; }).join('') + '</div>'
+        : (crew.length <= 1 ? '<p class="muted">Only you are on today\'s crew. Add crew on the Clock page, then clock them in.</p>' : '')) +
+      '<button class="big go arriveBtn" onclick="doArrive()"' + (on.length ? '' : ' disabled') + '>' + pin + (stopType === 'Job' ? 'Arrive at job' : stopType === 'Dump' ? 'Start dump run' : 'Start indirect time') + '</button>' +
+      '<div class="nsHint">🚗 ' + (stopType === 'Dump' ? 'Drive to the dump counts as dump time. When the run ends, split it by job time or charge it to one job.' :
+        'Drive time from the last stop is added to this ' + typeWord(stopType) + ' automatically.') + '</div>';
   }
+  var stopNameDraft = '';
+  function pickEarlier(b) { var v = b.getAttribute('data-n'); stopNameDraft = v; $('stopName').value = v; }
   /* ---------- Back to Yard: directions in Google Maps to the yard they pick ---------- */
   function yardHtml() {
     var y = (state && state.yards) || [];
@@ -1885,7 +1920,7 @@ if ('serviceWorker' in navigator) {
     if (stopType === 'Indirect' && /dump/i.test(name)) { toast('Use the Dump button for dump runs so the time goes to a job.', true); setType('Dump'); return; }
     if (!name && stopType !== 'Dump') { toast(stopType === 'Job' ? 'Enter the job name.' : 'Describe what the indirect time is for.', true); return; }
     var c = checkedVals('arcrew'); if (!c.length) { toast('Check at least one crew member.', true); return; }
-    stopCrewSel = null;
+    stopCrewSel = null; stopNameDraft = '';
     var tr = treatVal('stopTreat', 'stopDept', 'GTC'); delete treatSel.stopTreat;
     punch('arriveStop', [leader, { type: stopType, name: name, crew: c, dept: $('stopDept') ? $('stopDept').value : 'GTC', treat: tr || '' }], stopType === 'Job' ? 'Arrived at ' + name : stopType === 'Dump' ? 'Dump run started' : 'Indirect time started');
   }
