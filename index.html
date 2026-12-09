@@ -318,7 +318,7 @@ if ('serviceWorker' in navigator) {
   #crewList .row.crow:last-child { border-bottom:1px solid #E3EAF2; }
   #crewList .row.crow.sel { border-color:#2F6DAA; background:#F4F8FD; box-shadow:0 0 0 1px #2F6DAA inset; }
   #crewList .rhead { display:flex; align-items:center; gap:12px; min-width:0; margin:0; cursor:pointer; font-weight:400; -webkit-tap-highlight-color:transparent; }
-  #crewList .rlines { grid-column:1 / -1; padding:6px 0 0 90px; }
+  #crewList .rlines { grid-column:1 / -1; padding:6px 0 0 38px; }
   #crewList .who { display:flex; flex-direction:column; min-width:0; flex:1; }
   #crewList .name { font-size:16px; font-weight:700; color:var(--deep); line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #crewList .meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
@@ -346,7 +346,7 @@ if ('serviceWorker' in navigator) {
   #crewList .leadRow .pill { background:rgba(255,255,255,.14); color:#E4EEF9; }
   #crewList .leadRow .stp.none { background:rgba(255,255,255,.14); color:#E4EEF9; border-color:transparent; }
   #crewList .leadRow .rlines, #crewList .leadRow .status, #crewList .leadRow .loc { color:#D3E0EE; }
-  #crewList .leadRow .rlines { padding-left:96px; }
+  #crewList .leadRow .rlines { padding-left:38px; }
   #crewList .leadRow .editlink, #crewList .leadRow .status a { color:#BFD8F2 !important; }
   /* "Crew · 3" heading with Select all */
   #crewList .crewSep { display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:800; letter-spacing:.08em;
@@ -354,7 +354,7 @@ if ('serviceWorker' in navigator) {
   #crewList .selAllBtn { width:auto; min-height:0; height:30px; padding:0 12px; border-radius:15px; border:0; background:#E6EEF7; color:#2F6DAA;
     font-size:13px; font-weight:700; letter-spacing:0; text-transform:none; }
   .row.punch:has(#selAll) { display:none !important; }
-  body.past #crewList .rlines { padding-left:52px; }
+  body.past #crewList .rlines { padding-left:0; }
 </style>
 </head>
 <body>
@@ -1208,11 +1208,9 @@ if ('serviceWorker' in navigator) {
       var stKey = { 'st-on': 'on', 'st-lunch': 'lunch', 'st-out': 'out', 'st-other': 'other' }[st] || 'none';
       var stTxt = { 'st-on': 'On the clock', 'st-lunch': 'At lunch', 'st-out': 'Clocked out', 'st-other': 'Other crew' }[st] || 'Not in';
       var wk = (function () { var h = weekOf(name), lim = (state && state.otLimit) || 40; return h ? '<span class="pill' + (h >= lim ? ' ot' : '') + '">' + (h >= lim ? 'OT · ' : 'wk ') + h + ' h</span>' : ''; })();
-      var init = name.split(/\s+/).filter(Boolean).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase();
       html += '<div class="row crow ' + st + (isLead ? ' leadRow' : '') + (selected[name] ? ' sel' : '') + '">' +
               '<label class="rhead">' +
                 '<input type="checkbox" class="punch ck" ' + (selected[name] ? 'checked' : '') + ' onchange="toggleSel(' + ci + ', this.checked)" aria-label="Select ' + esc(name) + '">' +
-                '<span class="av av-' + stKey + '">' + esc(init) + '</span>' +
                 '<span class="who">' + (isLead ? '<span class="leadTag">Crew leader</span>' : '') +
                   '<span class="name">' + esc(name) + '</span>' +
                   '<span class="meta">' + (state.isToday ? '<span class="stp ' + stKey + '">' + stTxt + '</span>' : '') + wk + '</span>' +
