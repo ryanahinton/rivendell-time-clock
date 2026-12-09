@@ -303,6 +303,7 @@ if ('serviceWorker' in navigator) {
   .leadChip { background:#fff; border:1px solid #C9D6E4; font-weight:600; gap:6px; }
   .leadChip svg { flex:none; }
   body.compactHdr .hdr .treeMark, .hdr > img { width:38px; height:38px; }
+  .row .pill { white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -1037,7 +1038,9 @@ if ('serviceWorker' in navigator) {
     }
     var saved = localStorage.getItem(crewKey());
     if (saved) crew = JSON.parse(saved);
-    else if (!crew.length) crew = JSON.parse(localStorage.getItem('rte_lastCrew_' + leader) || '[]');
+    else if (!crew.length) {   // first look today: start from the crew on this leader's last workday
+      crew = (s.lastCrew && s.lastCrew.length) ? s.lastCrew.slice() : JSON.parse(localStorage.getItem('rte_lastCrew_' + leader) || '[]');
+    }
     // Always bring in the leader's usual crew (App Settings column B) unless removed today.
     var removed = JSON.parse(localStorage.getItem(removedKey()) || '[]');
     (s.assigned || []).forEach(function (n) { if (crew.indexOf(n) === -1 && removed.indexOf(n) === -1) crew.push(n); });
@@ -1112,7 +1115,16 @@ if ('serviceWorker' in navigator) {
     crew.forEach(function (n) { if (weekOf(n) >= lim) localStorage.setItem('rte_ot_' + wk + '_' + n, '1'); });
     renderOT();
   }
+  /* The crew leader's own box starts checked until they've clocked in today (they can uncheck it). */
+  var leadUnticked = '';
+  function preTickLeader() {
+    if (!leader || !state || !state.isToday || state.readOnly || crew.indexOf(leader) === -1) return;
+    if (leadUnticked === leader + '|' + state.day) return;
+    if (entriesFor(leader).length) return;
+    if (selected[leader] === undefined) selected[leader] = true;
+  }
   function renderCrew() {
+    preTickLeader();
     var html = '', totalHrs = 0, nOn = 0;
     crew.forEach(function (name, ci) {
       var es = entriesFor(name);
@@ -1531,8 +1543,8 @@ if ('serviceWorker' in navigator) {
   }
 
 
-  function toggleSel(i, on) { selected[crew[i]] = on; renderCrew(); }
-  function selectAll(on) { crew.forEach(function (n) { selected[n] = on; }); renderCrew(); }
+  function toggleSel(i, on) { selected[crew[i]] = on; if (crew[i] === leader && !on && state) leadUnticked = leader + '|' + state.day; renderCrew(); }
+  function selectAll(on) { crew.forEach(function (n) { selected[n] = on; }); if (!on && state) leadUnticked = leader + '|' + state.day; renderCrew(); }
   function removeCrew(i) { if (roStop()) return; var n = crew[i];
     var rm = JSON.parse(localStorage.getItem(removedKey()) || '[]'); if (rm.indexOf(n) === -1) rm.push(n); localStorage.setItem(removedKey(), JSON.stringify(rm)); crew = crew.filter(function (x) { return x !== n; }); delete selected[n]; saveCrew(); render(); }
   function togglePicker() { if (roStop()) return;
