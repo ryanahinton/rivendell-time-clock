@@ -161,7 +161,7 @@ if ('serviceWorker' in navigator) {
   .yardBtn .ic { flex:none; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center; }
   .yardBtn .tx { flex:1; } .yardBtn .tx b { display:block; font-size:18px; } .yardBtn .tx span { display:block; font-size:12.5px; opacity:.8; margin-top:1px; }
   .yardBtn .chev { flex:none; opacity:.7; }
-  .yardBtn .ic.tree { background:#fff; overflow:hidden; width:42px; height:42px; } .yardBtn .ic.tree img { width:40px; height:40px; display:block; mix-blend-mode:multiply; }
+  .yardBtn .ic.tree { background:none; width:44px; height:44px; box-shadow:0 0 0 2px rgba(255,255,255,.85); } .yardBtn .ic.tree img { width:44px; height:44px; display:block; border-radius:50%; }
   .yardOpt { display:flex; align-items:center; gap:12px; text-decoration:none; background:#fff; color:var(--deep); border:1.5px solid var(--light); border-radius:14px; padding:12px; margin:10px 0; }
   .yardOpt:active { background:var(--light); }
   .yardOpt .ic { flex:none; width:40px; height:40px; border-radius:50%; background:var(--light); color:var(--dark); display:flex; align-items:center; justify-content:center; }
@@ -184,6 +184,7 @@ if ('serviceWorker' in navigator) {
 
 <main>
   <div id="locBanner" class="banner hide">Location is off or blocked on this phone. Punches still save, but they're flagged for a manager to review. Turn on location for this site in your browser settings to avoid that.</div>
+  <div id="offlineBanner" class="banner info hide">📴 <b>No signal: working offline.</b> Sign in, clock in and out, lunch and jobs all work. Everything saves on this phone and sends when service comes back.</div>
   <div id="queueBanner" class="banner info hide"></div>
   <div id="pastBanner" class="banner info hide"></div>
   <div id="forgotBanner" class="banner red hide"></div>
@@ -320,11 +321,13 @@ if ('serviceWorker' in navigator) {
     }
     if (queue.length && fn !== 'getState') { toast('Wait until the saved punches have sent, then try again.', true); return; }
     syncSeq++;                                   // any quiet refresh still on its way is now out of date
+    if (fn === 'getState' && navigator.onLine === false && !args[1] && goOffline(args[0])) return;
     busy(true, fn === 'getState' ? 'Loading…' : '');
     var runner = GSR()
       .withSuccessHandler(function (s) { busy(false); load(s); if (okMsg) toast(okMsg); })
       .withFailureHandler(function (e) {
         busy(false);
+        if (fn === 'getState' && !args[1] && isNetErr(e) && goOffline(args[0])) return;
         if (isPinErr(e)) { needPin(); return; }
         toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true);
       });
@@ -601,6 +604,7 @@ if ('serviceWorker' in navigator) {
     flushing = true; syncSeq++;                    // a background refresh started before this save would be out of date
     var q = queue[0];
     if (!q.live) sentHeld = true;
+    if (q.fn === '__pin') { flushPin(q); return; }
     var runner = GSR()
       .withSuccessHandler(function (s) {
         queue.shift(); saveQueue(); flushing = false;
@@ -622,7 +626,23 @@ if ('serviceWorker' in navigator) {
       });
     runner[q.fn].apply(runner, withTok(q.args));
   }
+  /** A PIN typed with no signal: check it now (or create it, for someone's first time). */
+  function flushPin(q) {
+    var name = q.args[0], pin = q.args[1];
+    var ok = function () { queue.shift(); saveQueue(); flushing = false; if (queue.length) flushQueue(); else refresh(); };
+    var bad = function (e) {
+      flushing = false; var m = (e && e.message) || String(e);
+      if (isNetErr(e)) { queue.forEach(function (x) { x.live = false; }); saveQueue(); return; }
+      if (/lock timeout|too long|too many times|try again/i.test(m) && !/wrong PIN/i.test(m)) { setTimeout(flushQueue, 2500); return; }
+      if (/doesn't have a PIN yet/.test(m)) { GSR().withSuccessHandler(ok).withFailureHandler(bad).setPin(name, pin); flushing = true; return; }
+      queue.shift(); saveQueue(); localStorage.removeItem('rte_pin_' + name);   // wrong PIN: keep the punches, ask for the right PIN
+      toast('The PIN typed for ' + name + ' with no signal was wrong. Sign in again to send the saved punches.', true);
+      pendingName = name; if (leader === name) needPin(); else renderQueue();
+    };
+    GSR().withSuccessHandler(ok).withFailureHandler(bad).checkPin(name, pin);
+  }
   window.addEventListener('online', function () { flushQueue(); });
+  window.addEventListener('offline', function () { if (state) offlineMode(true); });
   setInterval(function () { if (queue.length) flushQueue(); }, 20000);
 
   /** Show a held punch on screen right away, as if it had saved. */
@@ -639,6 +659,12 @@ if ('serviceWorker' in navigator) {
     if (fn === 'clockOut') state.entries.forEach(function (e) {
       if (e.open && e.leader === leader && names.indexOf(e.employee) > -1) { e.open = false; e.onLunch = false; e.outText = hm; e.hours = ''; }
     });
+    if (fn === 'moveToCrew') {
+      var who = args[1], to = args[2];
+      state.entries.forEach(function (e) { if (e.open && e.employee === who && e.leader !== to) { e.open = false; e.onLunch = false; e.outText = hm; e.hours = ''; } });
+      state.entries.push({ row: 'q', employee: who, leader: to, inText: hm, outText: '', inHHMM: '', outHHMM: '', inMs: t, lunch: 0, hours: '',
+                           edited: '', open: true, inLoc: '', outLoc: '', check: '', reviewed: '', lOutText: '', lInText: '', onLunch: false, lunchMs: null });
+    }
     if (fn === 'lunchOut') state.entries.forEach(function (e) {
       if (e.open && e.leader === leader && names.indexOf(e.employee) > -1 && !e.lOutText) { e.onLunch = true; e.lOutText = hm; e.lunchMs = t; }
     });
@@ -730,10 +756,88 @@ if ('serviceWorker' in navigator) {
 
   function uniq(a) { var seen = {}; return a.filter(function (n) { return n && !seen[n] && (seen[n] = true); }); }
   function load(s) {
-    lastSync = Date.now();
+    lastSync = Date.now(); offlineMode(false);
+    var raw = null; try { raw = JSON.stringify(s); } catch (e) {}
     loadState(s); try { renderGuides(); } catch (e) {}
     if (!lastFix || Date.now() - lastFix.t > 30000) warmLoc();
-    try { if (s && s.isToday) localStorage.setItem('rte_cache', JSON.stringify({ leader: leader, s: s })); } catch (e) {}
+    saveOfflineCopy(s, raw);
+  }
+  /* ================= Offline mode =================
+     Everything a crew needs (names, usual crews, today's punches) is kept on the phone, so signing in,
+     switching leaders and clocking in/out all work with no signal. Saved punches send when service is back. */
+  function localDay(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function jget(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function saveOfflineCopy(s, raw) {
+    if (!s || !raw || !s.roster) return;
+    try {
+      var kit = jget('rte_kit') || {};
+      kit.roster = s.roster; kit.lunchDefault = s.lunchDefault; kit.reset = s.reset; kit.treatments = s.treatments; kit.yards = s.yards;
+      if (s.crews) kit.crews = s.crews; if (s.phc) kit.phc = s.phc;
+      kit.approver = s.approver; kit.mgrLogin = s.mgrLogin; kit.canPast = s.canPast; kit.saved = Date.now();
+      kit.added = (kit.added || []).filter(function (n) { return s.roster.indexOf(n) === -1; });
+      jset('rte_kit', kit);
+      if (s.isToday && s.day === s.today) {
+        localStorage.setItem('rte_cache', JSON.stringify({ leader: leader, s: JSON.parse(raw) }));
+        if (leader) localStorage.setItem('rte_day_' + leader, raw);
+        Object.keys(localStorage).forEach(function (k) {        // drop old days' copies
+          if (k.indexOf('rte_day_') === 0) { var d = jget(k); if (!d || d.today !== s.today) localStorage.removeItem(k); }
+        });
+      }
+    } catch (e) {}
+  }
+  function mondayOf(key) { var d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return localDay(d.getTime()); }
+  /** Build the screen from what's saved on the phone. Returns null if the app has never loaded with signal. */
+  function offlineState(L) {
+    var kit = jget('rte_kit'); if (!kit || !kit.roster) return null;
+    var today = localDay(), own = L ? jget('rte_day_' + L) : null, c = jget('rte_cache'), base = c && c.s;
+    var s;
+    if (own && own.today === today) s = own;
+    else {
+      s = base ? JSON.parse(JSON.stringify(base)) : { entries: [], week: {} };
+      if (!base || base.today !== today) {                    // a new day: nothing punched yet (except what's saved on the phone)
+        s.entries = []; if (!base || mondayOf(base.today) !== mondayOf(today)) s.week = {};
+      }
+      s.stops = []; s.forgot = [];
+    }
+    var roster = kit.roster.slice(); (kit.added || []).forEach(function (n) { if (roster.indexOf(n) === -1) roster.push(n); });
+    var d = new Date();
+    s.roster = roster; s.lunchDefault = kit.lunchDefault; s.reset = kit.reset; s.treatments = kit.treatments || s.treatments || []; s.yards = kit.yards || [];
+    s.crews = kit.crews || {}; s.phc = kit.phc || [];
+    s.assigned = (kit.crews && L && kit.crews[L]) || (own && own.today === today ? own.assigned : []) || [];
+    s.today = today; s.day = today; s.isToday = true; s.readOnly = false; s.canPast = false; s.viewFrom = '';
+    s.todayLabel = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    s.dayLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric', year: 'numeric' });
+    s.approver = kit.approver || ''; s.mgrLogin = kit.mgrLogin; s.pending = [];
+    s.canDept = !!kit.approver || (!!L && (kit.phc || []).indexOf(L) > -1);
+    s.offline = true;
+    return s;
+  }
+  var offlineShown = false;
+  function offlineMode(on) {
+    var b = $('offlineBanner'); if (!b) return;
+    b.classList.toggle('hide', !on);
+    if (on && !offlineShown) { offlineShown = true; toast('No signal: working offline. Everything saves on the phone.'); }
+    if (!on) offlineShown = false;
+  }
+  /** Show the screen from the phone's saved copy (no signal). */
+  function goOffline(L) {
+    var s = offlineState(L || '');
+    if (!s) { toast('No signal. Open the app once with service first, then it works offline.', true); return false; }
+    loadState(s); try { renderGuides(); } catch (e) {} offlineMode(true); return true;
+  }
+  /** Sign in with no signal: the PIN is checked against this phone, or by the server once service is back. */
+  function offlineSignIn(v, pin) {
+    if (setupMode === 'self') { toast('Checking your hours needs signal. Try again when you have service.', true); return; }
+    if (pinMode !== 'manager') {
+      var saved = localStorage.getItem('rte_pin_' + v);
+      if (saved && saved !== pin) { $('pinInput').value = ''; $('pinInput2').value = ''; toast('That PIN doesn\'t match the one saved on this phone.', true); return; }
+      if (!saved) { queue.push({ fn: '__pin', args: [v, pin], label: 'PIN check for ' + v, ts: Date.now() }); saveQueue(); }
+      localStorage.setItem('rte_pin_' + v, pin);
+    }
+    pendingName = '';
+    leader = v; localStorage.setItem('rte_leader', v); crew = []; selected = {}; stopCrewSel = null;
+    if (goOffline(v)) done('Signed in as ' + v, 'No signal: your PIN is checked when service comes back');
   }
   function loadState(s) {
     state = s;
@@ -760,7 +864,16 @@ if ('serviceWorker' in navigator) {
     if (s.isToday) pb.classList.add('hide');
     else { pb.classList.remove('hide'); pb.innerHTML = (s.readOnly ? 'You\'re viewing ' + esc(s.dayLabel) + ' (view only). To fix a time on a past day, ask a manager or the office.'
       : 'You\'re viewing a past day (' + esc(s.dayLabel) + '). Tap any time to fix it; every change is flagged on the sheet.') + ' <button class="small" onclick="pickDay(\'\')">Back to today</button>'; }
-    if (s.isToday && queue.length) queue.forEach(function (q) { optimistic(q.fn, q.args, true); });
+    if (s.isToday && queue.length) {
+      var me = leader;
+      queue.forEach(function (q) {
+        if (q.fn === '__pin' || localDay(q.ts) !== s.today) return;
+        if (q.fn === 'addEmployee') { var nn = cleanName(q.args[1]) + ' ' + cleanName(q.args[2]); if (s.roster.indexOf(nn) === -1) s.roster.push(nn); return; }
+        leader = typeof q.args[0] === 'string' ? q.args[0] : me;
+        try { optimistic(q.fn, q.args, true); } catch (e) {}
+      });
+      leader = me;
+    }
     if (!leader && !selfShown && localStorage.getItem('rte_self')) { openSelf(localStorage.getItem('rte_self')); return; }
     if (!leader || s.roster.indexOf(leader) === -1) { if (!selfShown) showSetup(); renderApprovals(); return; }
     if (selfShown) return;                 // looking at "my hours": don't pop the crew screen back up
@@ -1057,7 +1170,7 @@ if ('serviceWorker' in navigator) {
     var y = (state && state.yards) || [];
     if (!y.length || !state.isToday) return '';
     return '<div style="margin-top:14px;border-top:1px solid #e7eef0;padding-top:12px">' +
-      '<button class="yardBtn" onclick="askYard()"><span class="ic tree"><img src="data:image/png;base64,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" alt=""></span><span class="tx"><b>Back to Yard</b><span>Directions in Google Maps</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button></div>';
+      '<button class="yardBtn" onclick="askYard()"><span class="ic tree"><img src="data:image/png;base64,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" alt=""></span><span class="tx"><b>Back to Yard</b><span>Directions in Google Maps</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button></div>';
   }
   /** Pop-up: which yard? Each choice opens Google Maps with driving directions. */
   function askYard() {
@@ -1262,7 +1375,7 @@ if ('serviceWorker' in navigator) {
   function addNewEmployee() {
     var f = $('newFirst').value.trim(), l = $('newLast').value.trim();
     if (!f || !l) { toast('Enter the first and last name.', true); return; }
-    if (queue.some(function (q) { return !q.live; })) { toast('Wait until the saved punches have sent, then try again.', true); return; }
+    if (navigator.onLine === false || queue.some(function (q) { return !q.live; })) { addEmployeeOffline(f, l); return; }
     if (queue.length) { busy(true); setTimeout(function () { busy(false); addNewEmployee(); }, 400); return; }
     busy(true);
     GSR()
@@ -1273,8 +1386,22 @@ if ('serviceWorker' in navigator) {
         if (n) selected[n] = true;
         saveCrew(); load(s); toast('Added ' + n + ' to the crew');
       })
-      .withFailureHandler(function (e) { busy(false); if (isPinErr(e)) { needPin(); return; } toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true); })
+      .withFailureHandler(function (e) { busy(false); if (isPinErr(e)) { needPin(); return; } if (isNetErr(e)) { addEmployeeOffline(f, l); return; } toast((e && e.message) || String(e), true); })
       .addEmployee(withTok([leader])[0], f, l);
+  }
+  function cleanName(x) { return String(x || '').replace(/\s+/g, ' ').trim().split(' ').map(function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : w; }).join(' '); }
+  /** No signal: add them on this phone now; they're added to the sheet when service is back. */
+  function addEmployeeOffline(f, l) {
+    var n = cleanName(f) + ' ' + cleanName(l);
+    if (!/^[A-Za-z][A-Za-z .'\-]*$/.test(n)) { toast('Use letters only for the name.', true); return; }
+    var dupe = state.roster.filter(function (x) { return x.toLowerCase() === n.toLowerCase(); })[0];
+    if (dupe) { toast(dupe + ' is already on the list. Tap + Add and pick them.', true); return; }
+    queue.push({ fn: 'addEmployee', args: [leader, f, l], label: 'Add ' + n, ts: Date.now() }); saveQueue();
+    var kit = jget('rte_kit') || {}; kit.added = (kit.added || []).concat([n]); jset('rte_kit', kit);
+    state.roster.push(n); crew.push(n); selected[n] = true; saveCrew();
+    $('newFirst').value = ''; $('newLast').value = ''; $('picker').classList.add('hide');
+    render(); renderQueue();
+    done('Added ' + n + ' to the crew', 'Saved on the phone, added to the list when there\'s signal');
   }
   function selectedNames() { return uniq(crew.filter(function (n) { return selected[n]; })); }
 
@@ -1395,6 +1522,7 @@ if ('serviceWorker' in navigator) {
     else if (!/^\d{4}$/.test(pin)) { toast('Enter your 4-number PIN.', true); return; }
     var create = pinMode === 'create';
     if (create && $('pinInput2').value.trim() !== pin) { toast('The two PINs don\'t match. Try again.', true); return; }
+    if (navigator.onLine === false) { offlineSignIn(v, pin); return; }
     busy(true, 'Checking PIN…');
     var runner = GSR()
       .withSuccessHandler(function () {
@@ -1407,8 +1535,9 @@ if ('serviceWorker' in navigator) {
       .withFailureHandler(function (e) {
         busy(false); $('pinInput').value = ''; $('pinInput2').value = '';
         var m = (e && e.message) || String(e);
+        if (isNetErr(e)) { $('pinInput').value = pin; offlineSignIn(v, pin); return; }
         if (/doesn't have a PIN yet/.test(m)) { pinMode = 'create'; showPinBox(); }
-        toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : m, true);
+        toast(m, true);
       });
     if (create) runner.setPin(v, pin); else runner.checkPin(v, pin);
   }
@@ -1622,8 +1751,12 @@ if ('serviceWorker' in navigator) {
     var c = null;
     try { c = JSON.parse(localStorage.getItem('rte_cache') || 'null'); } catch (e) { c = null; }
     var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    var cached = c && c.s && c.leader === leader && c.s.today === today && !localStorage.getItem('rte_self');
-    if (cached) { try { loadState(c.s); renderGuides(); lastSync = 0; } catch (e) { cached = false; } }
+    var mine = leader ? jget('rte_day_' + leader) : null;
+    var cs = mine && mine.today === today ? mine : (c && c.s && c.leader === leader && c.s.today === today ? c.s : null);
+    var cached = !!cs && !localStorage.getItem('rte_self');
+    if (cached) { try { loadState(cs); renderGuides(); lastSync = 0; } catch (e) { cached = false; } }
+    if (!cached && navigator.onLine === false && !localStorage.getItem('rte_self')) cached = goOffline(leader);
+    if (navigator.onLine === false) offlineMode(true);
     if (queue.length) { flushQueue(); if (!cached) call('getState', [leader, null]); }
     else if (cached) quietRefresh();          // the screen is already up; freshen it in the background
     else refresh();
