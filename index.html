@@ -578,6 +578,7 @@ if ('serviceWorker' in navigator) {
   .mCrew { font-size:12.5px; color:#7A8794; margin-top:1px; }
   .mOut { text-align:center; font-size:13px; color:#7A8794; margin:6px 0 30px; }
   .mOut a { color:var(--deep); font-weight:700; }
+  #newEmpCard { position:fixed; top:64px; left:12px; right:12px; z-index:80; box-shadow:0 12px 40px rgba(16,32,52,.28); }
   .cpTableWrap { overflow-x:auto; margin-top:8px; }
   .cpTable { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
   .cpTable th { text-align:right; font-size:11px; color:#5B6670; font-weight:800; padding:4px 4px 6px; border-bottom:1px solid #E6ECF2; white-space:nowrap; }
@@ -623,6 +624,7 @@ if ('serviceWorker' in navigator) {
     <p class="installRow"><button class="installBtn" onclick="installApp()">📲 Install app</button></p>
   </div>
   <div id="mgrLoginCard" class="card hide"></div>
+  <div id="newEmpCard" class="card hide"></div>
   <div id="homeHelp" class="card hide"></div>
   <div id="selfView" class="hide"></div>
 
@@ -740,9 +742,41 @@ if ('serviceWorker' in navigator) {
     setTimeout(function () { setupMode = 'self'; if (!$('setup').classList.contains('hide')) setMode('self'); toast(m, true); }, 400);
   }
   /** Name list on the sign-in screen: crew leader side shows only crew leaders (once any are marked); "Check my hours" shows everyone. */
+  /** One sign-in list for everyone: crew, crew leaders, and owners/managers/office. (A manager running a crew picks from the roster.) */
   function setupNames() {
-    var all = (state && state.roster) || [], L = (state && state.leads) || [];
-    return setupMode === 'lead' && !(state && state.approver) && L.length ? all.filter(function (n) { return L.indexOf(n) > -1; }) : all;
+    var all = (state && state.roster) || [];
+    if (state && state.approver) return all;
+    var seen = {}, out = [];
+    all.concat((state && state.staff) || []).forEach(function (n) { var k = n.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(n); } });
+    return out.sort(function (a, b) { return a.localeCompare(b); });
+  }
+  /** Where a name goes after the PIN: owners/managers/office -> manager view; crew leaders -> their crew; everyone else -> their hours. */
+  function whoKind(n) {
+    var low = String(n || '').toLowerCase(), L = (state && state.leads) || [];
+    if (((state && state.staff) || []).some(function (x) { return x.toLowerCase() === low; })) return 'mgr';
+    if (!L.length || L.indexOf(n) > -1) return 'lead';
+    return 'self';
+  }
+  function setupTexts() {
+    var mgr = !!(state && state.approver);
+    $('modeLead').parentNode.classList.add('hide');
+    $('setupTitle').textContent = mgr ? 'Run a crew' : 'Sign in';
+    $('setupLabel').textContent = mgr ? 'Crew leader or crew member (any name)' : 'Your name';
+    $('setupNote').innerHTML = mgr ? 'Pick whose crew to run on this phone. No PIN needed with manager access.'
+      : 'This phone remembers you. Crew leaders get their crew, crew members see their hours, and owners, managers and office get the manager view.';
+  }
+  function staffLogin(v, pin, create) {
+    busy(true, 'Logging in…');
+    GSR().withSuccessHandler(function (r) {
+      localStorage.setItem('rte_mgr', r.token); localStorage.setItem('rte_pin_' + v, pin); pendingName = '';
+      GSR().withSuccessHandler(function (st) { busy(false); load(st); tabMgr(); toast('Logged in as ' + r.name); })
+        .withFailureHandler(function (e) { busy(false); toast((e && e.message) || String(e), true); }).getState('', '');
+    }).withFailureHandler(function (e) {
+      busy(false); $('pinInput').value = ''; $('pinInput2').value = '';
+      var m = (e && e.message) || String(e);
+      if (/NO_PIN/.test(m)) { pinMode = 'create'; showPinBox(); m = 'Make a PIN first: type it twice.'; }
+      toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : m, true);
+    }).managerLogin(v, pin, !!create);
   }
   function fillNames(pick) {
     var names = setupNames();
@@ -1964,7 +1998,7 @@ if ('serviceWorker' in navigator) {
     localStorage.setItem(removedKey(), JSON.stringify(rm)); saveCrew(); $('picker').classList.add('hide'); render(); }
   function addNewEmployee() {
     var f = $('newFirst').value.trim(), l = $('newLast').value.trim();
-    if (!f || !l) { toast('Enter the first and last name.', true); return; }
+    if (f.replace(/[^A-Za-z]/g, '').length < 2 || l.replace(/[^A-Za-z]/g, '').length < 2) { toast('Enter their full first and last name.', true); return; }
     if (navigator.onLine === false || queue.some(function (q) { return !q.live; })) { addEmployeeOffline(f, l); return; }
     if (queue.length) { busy(true); setTimeout(function () { busy(false); addNewEmployee(); }, 400); return; }
     busy(true);
@@ -2077,7 +2111,7 @@ if ('serviceWorker' in navigator) {
     $('modeLead').className = setupMode === 'lead' ? 'on' : ''; $('modeSelf').className = setupMode === 'self' ? 'on' : '';
     $('setupLabel').textContent = setupMode === 'self' ? 'Your name' : (state && state.approver ? 'Crew leader or crew member (any name)' : 'Crew leader');
     $('mainView').classList.add('hide'); $('setup').classList.remove('hide'); $('leaderLabel').textContent = '';
-    memberMode();
+    setupTexts(); memberMode();
     if (wasSetup && $('leaderSelect').options.length > 1) return;      // don't wipe a PIN being typed
     fillNames(pendingName || leader);
     pinPrep();
@@ -2113,6 +2147,7 @@ if ('serviceWorker' in navigator) {
     else if (!/^\d{4}$/.test(pin)) { toast('Enter your 4-number PIN.', true); return; }
     var create = pinMode === 'create';
     if (create && $('pinInput2').value.trim() !== pin) { toast('The two PINs don\'t match. Try again.', true); return; }
+    if (!(state && state.approver)) { var kind = whoKind(v); if (kind === 'mgr') { staffLogin(v, pin, create); return; } setupMode = kind; }
     if (setupMode !== 'self' && (pinMode === 'manager' || localStorage.getItem('rte_pin_' + v) === pin) && fastLeader(v, pin)) return;
     if (navigator.onLine === false) { offlineSignIn(v, pin); return; }
     busy(true, 'Checking PIN…');
@@ -2142,7 +2177,7 @@ if ('serviceWorker' in navigator) {
     $('setupTitle').textContent = m === 'self' ? 'Check your hours' : 'Who\'s running the crew?';
     $('setupLabel').textContent = m === 'self' ? 'Your name' : (state && state.approver ? 'Crew leader or crew member (any name)' : 'Crew leader');
     $('setupNote').innerHTML = m === 'self' ? 'This phone remembers you, so next time it opens straight to your hours.' : 'This phone remembers your name and PIN. To change it later, tap your name at the top, or <b>More › Switch crew leader</b>.';
-    memberMode();
+    setupTexts(); memberMode();
     if (state && state.roster) fillNames($('leaderSelect').value);
     pinPrep();
   }
@@ -2166,7 +2201,7 @@ if ('serviceWorker' in navigator) {
   /** Crew members (no crew leader on this phone) get a simple hours-only screen: no tab bar. */
   function memberMode() {
     var setupVis = $('setup') && !$('setup').classList.contains('hide');
-    var on = (selfShown && selfBack === 'setup') || (setupVis && setupMode === 'self' && !leader);
+    var on = (selfShown && selfBack === 'setup') || (setupVis && !leader && !(state && state.approver));
     document.body.classList.toggle('member', !!on);
   }
   function memberLogout() { if (selfData && selfData.name) localStorage.removeItem('rte_pin_' + selfData.name); setupMode = 'self'; closeSelf(true); setMode('self'); }
@@ -2284,6 +2319,7 @@ if ('serviceWorker' in navigator) {
   }
   function renderNav() {
     var b = $('tabbar'); if (!b) return;
+    memberMode();
     if (!state) { b.classList.add('hide'); return; }
     b.classList.remove('hide');
     var mgrRole = !!state.approver, inMgr = document.body.classList.contains('mgr');
@@ -2495,6 +2531,7 @@ if ('serviceWorker' in navigator) {
     html += '<div class="sec">GUIDES</div>' + guides.map(function (k) {
       return '<a class="mi" href="' + GUIDES[k][1] + '" target="_blank" rel="noopener" onclick="closeMore()"><i>' + (k === 'calc' ? '🧮' : '📘') + '</i>' + esc({ manager: 'Manager Guide', leader: 'Crew Leader Guide', member: 'Crew Member Guide', calc: 'How Hours Are Calculated' }[k]) + '</a>';
     }).join('');
+    if (leader || mgrRole) html += '<div class="sec">PEOPLE</div><button class="mi" onclick="closeMore();openNewEmp()"><i>➕</i>Add new employee</button><button class="mi" onclick="closeMore();openFixName()"><i>✏️</i>Fix a name</button>';
     html += '<div class="sec">THIS PHONE</div>';
     html += '<button class="mi" onclick="closeMore();leaveOverlays();setView(\'home\');setupMode=\'lead\';showSetup();setMode(\'lead\');window.scrollTo(0,0)"><i>⇄</i>' + (leader ? 'Switch crew leader' : 'Pick crew leader') + '</button>';
     if (mgrRole) html += '<button class="mi" onclick="closeMore();leaveOverlays();openSelf(leader || state.approver);renderNav()"><i>🕒</i>My hours</button>';
@@ -2504,6 +2541,66 @@ if ('serviceWorker' in navigator) {
     if (leader || (state && state.mgrLogin)) html += '<button class="mi red" onclick="closeMore();logOutPhone()"><i>🚪</i>Log out</button>';
     html += '<p class="foot">' + (leader ? 'Signed in as ' + esc(leader) : mgrRole ? 'Manager: ' + esc(state.approver) : 'Not signed in') + ' · Questions? Ask the office</p>';
     $('moreBody').innerHTML = html;
+  }
+  /** Add a new crew member from the More menu (crew leaders and above). They show on the sign-in list right away. */
+  function openNewEmp() {
+    var c = $('newEmpCard');
+    c.innerHTML = '<h2>Add new employee</h2><div class="two"><div><label for="neFirst">First name</label><input type="text" id="neFirst" autocomplete="off" autocapitalize="words"></div>' +
+      '<div><label for="neLast">Last name</label><input type="text" id="neLast" autocomplete="off" autocapitalize="words"></div></div>' +
+      '<p class="muted">They show on the sign-in list right away as a crew member and can check their hours once they\'re clocked in. The office fills in their payroll details. To make someone a crew leader, put Y next to their name in App Settings column C.</p>' +
+      '<div class="two"><button class="big in" onclick="saveNewEmp()">Add</button><button class="big" style="background:#e7eef0;color:var(--deep)" onclick="$(\'newEmpCard\').classList.add(\'hide\')">Cancel</button></div>';
+    c.classList.remove('hide'); setTimeout(function () { try { $('neFirst').focus(); } catch (e) {} }, 50);
+  }
+  function saveNewEmp() {
+    var f = $('neFirst').value.trim(), l = $('neLast').value.trim();
+    if (f.replace(/[^A-Za-z]/g, '').length < 2 || l.replace(/[^A-Za-z]/g, '').length < 2) { toast('Enter their full first and last name.', true); return; }
+    if (navigator.onLine === false) { toast('No signal right now. Try again when you have service.', true); return; }
+    busy(true, 'Adding…');
+    GSR().withSuccessHandler(function (s) {
+      busy(false); $('newEmpCard').classList.add('hide');
+      if (s && s.roster && state) { state.roster = s.roster; if (s.leads) state.leads = s.leads; }
+      toast('Added ' + (s && s.added || (f + ' ' + l)) + '. They can sign in now.');
+    }).withFailureHandler(function (e) { busy(false); if (isPinErr(e)) { needPin(); return; } toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true); })
+      .addEmployee(withTok([leader || ''])[0], f, l);
+  }
+  /** Fix a name typed wrong when someone was added. Crew leaders: people added in the app. Managers: anyone. */
+  var fixNames = [];
+  function openFixName() {
+    if (navigator.onLine === false) { toast('No signal right now. Try again when you have service.', true); return; }
+    busy(true, 'Loading…');
+    GSR().withSuccessHandler(function (list) {
+      busy(false); fixNames = list || [];
+      var c = $('newEmpCard');
+      if (!fixNames.length) { toast('No one to fix yet. Names you add in the app show up here.', true); return; }
+      c.innerHTML = '<h2>Fix a name</h2><label for="fnWho">Who</label><select id="fnWho" onchange="fixPick()"><option value="">Pick the name to fix…</option>' +
+        fixNames.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>' +
+        '<div id="fnBox" class="hide"><div class="two"><div><label for="fnFirst">First name</label><input type="text" id="fnFirst" autocomplete="off" autocapitalize="words"></div>' +
+        '<div><label for="fnLast">Last name</label><input type="text" id="fnLast" autocomplete="off" autocapitalize="words"></div></div>' +
+        '<p class="muted">Changes the name everywhere: the sign-in list, crews, and hours already logged.</p></div>' +
+        '<div class="two"><button class="big in" onclick="saveFixName()">Save</button><button class="big" style="background:#e7eef0;color:var(--deep)" onclick="$(\'newEmpCard\').classList.add(\'hide\')">Cancel</button></div>';
+      c.classList.remove('hide');
+    }).withFailureHandler(function (e) { busy(false); if (isPinErr(e)) { needPin(); return; } toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true); })
+      .renameList(withTok([leader || ''])[0]);
+  }
+  function fixPick() {
+    var v = $('fnWho').value; $('fnBox').classList.toggle('hide', !v); if (!v) return;
+    var w = v.split(' '); $('fnFirst').value = w[0]; $('fnLast').value = w.slice(1).join(' ');
+  }
+  function saveFixName() {
+    var old = $('fnWho').value; if (!old) { toast('Pick the name to fix.', true); return; }
+    var f = $('fnFirst').value.trim(), l = $('fnLast').value.trim();
+    if (f.replace(/[^A-Za-z]/g, '').length < 2 || l.replace(/[^A-Za-z]/g, '').length < 2) { toast('Enter their full first and last name.', true); return; }
+    busy(true, 'Saving…');
+    GSR().withSuccessHandler(function (r) {
+      busy(false); $('newEmpCard').classList.add('hide');
+      if (r && r.roster && state) { state.roster = r.roster; if (r.leads) state.leads = r.leads; }
+      if (r && r.old && r.name !== r.old) {
+        var i = crew.indexOf(r.old); if (i > -1) { crew[i] = r.name; if (selected[r.old]) { selected[r.name] = true; delete selected[r.old]; } saveCrew(); }
+        if (leader) refresh();
+      }
+      toast(r && r.old && r.name !== r.old ? 'Changed ' + r.old + ' to ' + r.name : 'No change');
+    }).withFailureHandler(function (e) { busy(false); if (isPinErr(e)) { needPin(); return; } toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true); })
+      .renameEmployee(withTok([leader || ''])[0], old, f, l);
   }
   /** Log out: managers end their manager login on this phone; crew leaders go back to the name screen. */
   function logOutPhone() {
