@@ -310,6 +310,51 @@ if ('serviceWorker' in navigator) {
   #crewList .row.leadRow .name { font-size:18px; font-weight:800; color:var(--deep); }
   #crewList .leadTag { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#2F6DAA; margin-bottom:2px; }
   #crewList .crewSep { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#5B6670; padding:14px 4px 4px; border-bottom:1px solid #E7EEF0; }
+
+  /* ---- Crew list as cards (initials, round checks, leader card on top) ---- */
+  #crewList { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  #crewList .row.crow { display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 4px; padding:10px 8px 10px 12px; margin:0;
+    background:#fff; border:1px solid #E3EAF2; border-radius:16px; box-shadow:0 1px 2px rgba(26,43,64,.05); transition:border-color .15s, background .15s; }
+  #crewList .row.crow:last-child { border-bottom:1px solid #E3EAF2; }
+  #crewList .row.crow.sel { border-color:#2F6DAA; background:#F4F8FD; box-shadow:0 0 0 1px #2F6DAA inset; }
+  #crewList .rhead { display:flex; align-items:center; gap:12px; min-width:0; margin:0; cursor:pointer; font-weight:400; -webkit-tap-highlight-color:transparent; }
+  #crewList .rlines { grid-column:1 / -1; padding:6px 0 0 90px; }
+  #crewList .who { display:flex; flex-direction:column; min-width:0; flex:1; }
+  #crewList .name { font-size:16px; font-weight:700; color:var(--deep); line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #crewList .meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  #crewList .meta .stp { margin:0; vertical-align:0; }
+  #crewList .meta .pill { margin:0; font-size:12px; }
+  #crewList .av { flex:none; width:40px; height:40px; border-radius:50%; background:#E6EEF7; color:#2F6DAA; font-weight:800; font-size:14px;
+    display:flex; align-items:center; justify-content:center; position:relative; letter-spacing:.02em; }
+  #crewList .av::after { content:''; position:absolute; right:-1px; bottom:-1px; width:12px; height:12px; border-radius:50%; border:2px solid #fff; background:#C3CCD6; }
+  #crewList .av-on::after { background:#2E8B57; } #crewList .av-lunch::after { background:#D99A00; }
+  #crewList .av-out::after { background:#98A4B0; } #crewList .av-other::after { background:#6C8EBF; }
+  #crewList input.ck { -webkit-appearance:none; appearance:none; flex:none; width:26px; height:26px; min-height:0; margin:0; padding:0; border-radius:50%;
+    border:2px solid #B9C7D6; background:#fff; cursor:pointer; transition:background .15s, border-color .15s; }
+  #crewList input.ck:checked { background:#2F6DAA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat; border-color:#2F6DAA; }
+  #crewList .x { width:36px; height:36px; min-height:0; border-radius:50%; padding:0; font-size:20px; line-height:1; color:#8A97A6; background:transparent; }
+  #crewList .x:active { background:#EEF2F6; }
+  /* the leader's card */
+  #crewList .row.crow.leadRow { background:linear-gradient(135deg, #1A2B40 0%, #24456B 100%); border:0; box-shadow:0 6px 16px rgba(26,43,64,.18); padding:14px 12px 14px 14px; }
+  #crewList .row.crow.leadRow.sel { box-shadow:0 6px 16px rgba(26,43,64,.18), 0 0 0 2px #7FB2E5 inset; }
+  #crewList .row.crow.leadRow .name { color:#fff; font-size:18px; font-weight:800; }
+  #crewList .leadRow .leadTag { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#9FC3EA; margin:0 0 1px; }
+  #crewList .leadRow .av { width:46px; height:46px; background:#fff; color:#1A2B40; font-size:16px; }
+  #crewList .leadRow .av::after { border-color:#1F3654; }
+  #crewList .leadRow input.ck { border-color:rgba(255,255,255,.6); background:transparent; }
+  #crewList .leadRow input.ck:checked { background:#4C93DB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat; border-color:#4C93DB; }
+  #crewList .leadRow .pill { background:rgba(255,255,255,.14); color:#E4EEF9; }
+  #crewList .leadRow .stp.none { background:rgba(255,255,255,.14); color:#E4EEF9; border-color:transparent; }
+  #crewList .leadRow .rlines, #crewList .leadRow .status, #crewList .leadRow .loc { color:#D3E0EE; }
+  #crewList .leadRow .rlines { padding-left:96px; }
+  #crewList .leadRow .editlink, #crewList .leadRow .status a { color:#BFD8F2 !important; }
+  /* "Crew · 3" heading with Select all */
+  #crewList .crewSep { display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:800; letter-spacing:.08em;
+    text-transform:uppercase; color:#5B6670; padding:10px 4px 0; border:0; }
+  #crewList .selAllBtn { width:auto; min-height:0; height:30px; padding:0 12px; border-radius:15px; border:0; background:#E6EEF7; color:#2F6DAA;
+    font-size:13px; font-weight:700; letter-spacing:0; text-transform:none; }
+  .row.punch:has(#selAll) { display:none !important; }
+  body.past #crewList .rlines { padding-left:52px; }
 </style>
 </head>
 <body>
@@ -1155,14 +1200,26 @@ if ('serviceWorker' in navigator) {
       var cur = mine.filter(function (e) { return e.open; })[0];
       var st = cur ? (cur.onLunch ? 'st-lunch' : 'st-on') : mine.length ? 'st-out' : other ? 'st-other' : '';
       var isLead = name === leader;
-      if (!isLead && ci > 0 && crew[ci - 1] === leader) html += '<div class="crewSep">Crew · ' + (crew.length - 1) + '</div>';
-      html += '<div class="row ' + st + (isLead ? ' leadRow' : '') + '"><input type="checkbox" class="punch" ' + (selected[name] ? 'checked' : '') + ' onchange="toggleSel(' + ci + ', this.checked)">' +
-              '<div class="who">' + (isLead ? '<div class="leadTag">★ Crew leader</div>' : '') + '<div class="name">' + esc(name) +
-              (state.isToday ? '<span class="stp ' + ({ 'st-on': 'on', 'st-lunch': 'lunch', 'st-out': 'out', 'st-other': 'other' }[st] || 'none') + '">' +
-                ({ 'st-on': 'On the clock', 'st-lunch': 'At lunch', 'st-out': 'Clocked out', 'st-other': 'Other crew' }[st] || 'Not in') + '</span>' : '') +
-              (function () { var h = weekOf(name), lim = (state && state.otLimit) || 40; return h ? '<span class="pill' + (h >= lim ? ' ot' : '') + '">' + (h >= lim ? 'OT · ' : 'wk ') + h + ' h</span>' : ''; })() +
-              '</div>' + lines + '</div>' +
-              (removable ? '<button class="x" title="Remove" onclick="removeCrew(' + ci + ')">×</button>' : '') + '</div>';
+      if (!isLead && ci > 0 && crew[ci - 1] === leader) {
+        var allSel = crew.length > 0 && crew.every(function (n) { return selected[n]; });
+        html += '<div class="crewSep"><span>Crew · ' + (crew.length - 1) + '</span>' +
+          (state.isToday && !state.readOnly ? '<button class="selAllBtn punch" onclick="selectAll(' + (!allSel) + ')">' + (allSel ? 'Clear all' : 'Select all') + '</button>' : '') + '</div>';
+      }
+      var stKey = { 'st-on': 'on', 'st-lunch': 'lunch', 'st-out': 'out', 'st-other': 'other' }[st] || 'none';
+      var stTxt = { 'st-on': 'On the clock', 'st-lunch': 'At lunch', 'st-out': 'Clocked out', 'st-other': 'Other crew' }[st] || 'Not in';
+      var wk = (function () { var h = weekOf(name), lim = (state && state.otLimit) || 40; return h ? '<span class="pill' + (h >= lim ? ' ot' : '') + '">' + (h >= lim ? 'OT · ' : 'wk ') + h + ' h</span>' : ''; })();
+      var init = name.split(/\s+/).filter(Boolean).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase();
+      html += '<div class="row crow ' + st + (isLead ? ' leadRow' : '') + (selected[name] ? ' sel' : '') + '">' +
+              '<label class="rhead">' +
+                '<input type="checkbox" class="punch ck" ' + (selected[name] ? 'checked' : '') + ' onchange="toggleSel(' + ci + ', this.checked)" aria-label="Select ' + esc(name) + '">' +
+                '<span class="av av-' + stKey + '">' + esc(init) + '</span>' +
+                '<span class="who">' + (isLead ? '<span class="leadTag">Crew leader</span>' : '') +
+                  '<span class="name">' + esc(name) + '</span>' +
+                  '<span class="meta">' + (state.isToday ? '<span class="stp ' + stKey + '">' + stTxt + '</span>' : '') + wk + '</span>' +
+                '</span>' +
+              '</label>' +
+              (removable ? '<button class="x" title="Remove from today\'s crew" aria-label="Remove ' + esc(name) + '" onclick="removeCrew(' + ci + ')">×</button>' : '') +
+              (lines ? '<div class="rlines">' + lines + '</div>' : '') + '</div>';
     });
     $('crewList').innerHTML = html || '<p class="muted">Add your crew with “+ Add”.</p>';
     $('crewTotals').innerHTML = esc(crew.length + ' on crew · ' + nOn + ' on the clock · ' + totalHrs.toFixed(2) + ' finished hours' + (state.isToday ? ' today' : '')) +
