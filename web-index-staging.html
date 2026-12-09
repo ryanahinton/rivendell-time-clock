@@ -487,6 +487,10 @@
   .cPlan b { font-size:16px; color:var(--deep); } .cPlan small { width:100%; text-align:right; color:#5B6670; font-size:12px; }
   .cPlan .hl { background:#FFF6E0; } .cPlan .hl b { color:#7A4A00; } .cPlan .hl.ok { background:#E6F5EC; } .cPlan .hl.ok b { color:#1E7A47; }
   .cFoot { font-size:12px; color:#7A8794; margin:14px 0 4px; }
+
+  .cOpt { font-size:12.5px; color:#5B6670; background:#F2F5F9; border-radius:10px; padding:8px 10px; margin-top:10px; }
+
+  .chCov { font-size:12px; font-weight:600; color:#C9D8E8; margin-bottom:4px; }
 </style>
 </head>
 <body>
@@ -2053,26 +2057,38 @@
   function closeMore() { var m = $('moreSheet'); if (m) { m.classList.add('hide'); m.classList.remove('calcOpen'); var t = m.querySelector('.shHead b'); if (t) t.textContent = 'More'; } }
 
   /* ---------- Hourly rate calculator: job $ ÷ man-hours (numbers stay on this phone) ---------- */
-  function calcKey() { return 'rte_calc_' + (state ? state.day : '') + '_' + (leader || 'mgr'); }
+  var calcMgrDay = null;   // managers: every crew's stops today (fetched when the calculator opens)
+  function calcAll() { return !!(state && state.approver); }
+  function calcKey() { return 'rte_calc_' + (state ? state.day : '') + '_' + (calcAll() ? 'all' : leader); }
   function calcLoad() { try { return JSON.parse(localStorage.getItem(calcKey()) || '{}'); } catch (e) { return {}; } }
   function calcSave(d) { try { localStorage.setItem(calcKey(), JSON.stringify(d)); } catch (e) {} }
   function calcRows() {
     var out = [], byName = {}, ind = 0, now = Date.now();
-    ((leader && state && state.stops) || []).forEach(function (st) {
-      var h = st.total !== '' && st.total != null ? Number(st.total) : (st.open && st.arrMs ? (now - st.arrMs) / 3600000 * st.count : 0);
+    var src = calcAll() ? ((calcMgrDay && calcMgrDay.stops) || []) : ((leader && state && state.stops) || []);
+    src.forEach(function (st) {
+      var open = st.open != null ? st.open : !st.leaveText;
+      var h = st.total !== '' && st.total != null ? Number(st.total) : (open && st.arrMs ? (now - st.arrMs) / 3600000 * st.count : 0);
       if (st.type === 'Indirect') { ind += h; return; }
       if (st.type === 'Dump') { if (!st.side && !(st.charge || []).length && !st.chargeSplit) ind += 0; return; }   // dump time is already inside the jobs it was charged to
-      if (!byName[st.name]) { byName[st.name] = { name: st.name, hrs: 0, open: false }; out.push(byName[st.name]); }
-      byName[st.name].hrs += h; if (st.open) byName[st.name].open = true;
+      if (!byName[st.name]) { byName[st.name] = { name: st.name, hrs: 0, open: false, leaders: [] }; out.push(byName[st.name]); }
+      byName[st.name].hrs += h; if (open) byName[st.name].open = true;
+      if (st.leader && byName[st.name].leaders.indexOf(st.leader) === -1) byName[st.name].leaders.push(st.leader);
     });
     return { jobs: out, ind: ind };
   }
-  function openCalc() {
+  function openCalc(fetched) {
     var m = $('moreSheet'); m.classList.add('calcOpen'); m.querySelector('.shHead b').textContent = 'Hourly rate';
+    if (calcAll() && !fetched) {      // managers: load every crew's jobs for today first
+      $('moreBody').innerHTML = '<button class="calcBack" onclick="closeCalc()">‹ More</button><p class="muted" style="text-align:center;padding:30px 0">Loading every crew\'s jobs…</p>';
+      GSR().withSuccessHandler(function (d) { calcMgrDay = d; openCalc(true); })
+        .withFailureHandler(function () { calcMgrDay = null; openCalc(true); toast('Couldn\'t load the crews right now. You can still add jobs by hand.', true); })
+        .managerView('day', state.day || state.today);
+      return;
+    }
     var d = calcLoad(), r = calcRows();
     var goal = d.goal != null ? d.goal : (localStorage.getItem('rte_calc_goal') || '');
     var endAt = d.endAt || localStorage.getItem('rte_calc_end') || '17:00';
-    var crewN = d.crewN != null ? d.crewN : (leader ? onClock().length : '');
+    var crewN = d.crewN != null ? d.crewN : calcAll() ? ((calcMgrDay && calcMgrDay.entries) || []).filter(function (e) { return e.open; }).length : (leader ? onClock().length : '');
     var money = function (v) { return v == null ? '' : v; };
     var row = function (key, name, hrs, sub, removable) {
       return '<div class="cRow" data-k="' + esc(key) + '"><div class="cName"><b>' + esc(name) + '</b><small>' + sub + '</small></div>' +
@@ -2080,14 +2096,15 @@
         '<label class="cIn cHrs"><input type="number" inputmode="decimal" min="0" step="0.25" data-f="hrs" value="' + (((d.hrs || {})[key]) != null ? d.hrs[key] : (Math.round(hrs * 100) / 100)) + '" oninput="calcUpd()"><span>mh</span></label>' +
         '<span class="cRate" data-rate></span>' + (removable ? '<button class="cDel" onclick="calcDelExtra(\'' + esc(key) + '\')" aria-label="Remove">×</button>' : '') + '</div>';
     };
-    var jobsHtml = r.jobs.map(function (j) { return row(j.name, j.name, j.hrs, j.open ? 'in progress' : 'from today\'s log', false); }).join('');
+    var jobsHtml = r.jobs.map(function (j) { return row(j.name, j.name, j.hrs, (calcAll() && j.leaders.length ? esc(j.leaders.join(', ')) + ' · ' : '') + (j.open ? 'in progress' : 'logged'), false); }).join('');
     var extraHtml = (d.extra || []).map(function (x) { return row(x.k, x.name, 0, 'added by hand', true); }).join('');
     $('moreBody').innerHTML =
       '<button class="calcBack" onclick="closeCalc()">‹ More</button>' +
-      '<div class="calcHero"><div class="chEye">' + (state && state.isToday ? 'Today' : esc(state ? state.dayLabel : '')) + (leader ? ' · ' + esc(leader) + '\'s crew' : '') + '</div>' +
+      '<div class="calcHero"><div class="chEye">' + (state && state.isToday ? 'Today' : esc(state ? state.dayLabel : '')) + (calcAll() ? ' · all crews' : leader ? ' · ' + esc(leader) + '\'s crew' : '') + '</div>' +
         '<div class="chBig"><span id="cRate">$0</span><small>per man-hour</small></div>' +
         '<div class="chRow"><span><b id="cTot">$0</b> job total</span><span><b id="cHrs">0.00</b> man-hrs</span></div><div class="chGoal" id="cGoalTxt"></div></div>' +
-      '<div class="cSec">Jobs <small>man-hours are filled in from today; type each job\'s $ amount</small></div>' +
+      '<div class="cOpt">Optional. Use it whenever it\'s handy; nothing here is required.</div>' +
+      '<div class="cSec">Jobs <small>man-hours are filled in' + (calcAll() ? ' for every crew' : '') + '; type the $ for any jobs you want to check</small></div>' +
       '<div id="cRows">' + (jobsHtml + extraHtml || '<p class="muted">No jobs logged ' + (state && state.isToday ? 'yet today' : 'this day') + '. Add one below.</p>') + '</div>' +
       '<button class="cAdd" onclick="calcAddExtra()">+ Add a job</button>' +
       (r.ind ? '<div class="cRow cInd"><div class="cName"><b>Indirect time</b><small>no charge, counts toward man-hours</small></div><label class="cIn cHrs"><input type="number" inputmode="decimal" min="0" step="0.25" id="cInd" value="' + (d.ind != null ? d.ind : Math.round(r.ind * 100) / 100) + '" oninput="calcUpd()"><span>mh</span></label></div>' : '') +
@@ -2111,23 +2128,25 @@
   }
   function calcUpd() {
     var d = calcLoad(); d.amt = {}; d.hrs = {};
-    var tot = 0, hrs = 0, goal = Number(($('cGoal') || {}).value) || 0;
+    var tot = 0, hrs = 0, nJobs = 0, nPriced = 0, goal = Number(($('cGoal') || {}).value) || 0;
     var money = function (v) { return '$' + Math.round(v).toLocaleString(); };
     Array.prototype.forEach.call(document.querySelectorAll('#cRows .cRow'), function (r) {
       var k = r.getAttribute('data-k'), a = r.querySelector('[data-f=amt]').value, h = r.querySelector('[data-f=hrs]').value;
       if (a !== '') d.amt[k] = a; d.hrs[k] = h;
-      var av = Number(a) || 0, hv = Number(h) || 0; tot += av; hrs += hv;
+      var av = Number(a) || 0, hv = Number(h) || 0; nJobs++;
+      if (av) { tot += av; hrs += hv; nPriced++; }     // only jobs with a $ amount count toward the rate
       var rt = r.querySelector('[data-rate]');
       rt.textContent = av && hv ? money(av / hv) + '/mh' : '';
       rt.className = 'cRate' + (av && hv && goal ? (av / hv >= goal ? ' ok' : ' low') : '');
     });
-    if ($('cInd')) { d.ind = $('cInd').value; hrs += Number($('cInd').value) || 0; }
+    if ($('cInd')) { d.ind = $('cInd').value; if (nPriced && nPriced === nJobs) hrs += Number($('cInd').value) || 0; }
     d.goal = $('cGoal').value; d.endAt = $('cEnd').value; d.crewN = $('cCrew').value;
     try { if (d.goal) localStorage.setItem('rte_calc_goal', d.goal); if (d.endAt) localStorage.setItem('rte_calc_end', d.endAt); } catch (e) {}
     calcSave(d);
     var rate = hrs ? tot / hrs : 0;
     $('cRate').textContent = hrs && tot ? money(rate) : '$0'; $('cTot').textContent = money(tot); $('cHrs').textContent = hrs.toFixed(2);
-    $('cGoalTxt').innerHTML = goal && tot && hrs ? (rate >= goal ? '✓ ' + money(rate - goal) + '/mh above your ' + money(goal) + ' goal' : '▼ ' + money(goal - rate) + '/mh under your ' + money(goal) + ' goal') : '';
+    var cov = nJobs && nPriced < nJobs ? '<div class="chCov">' + nPriced + ' of ' + nJobs + ' jobs have a $ amount · rate uses only those</div>' : '';
+    $('cGoalTxt').innerHTML = cov + (goal && tot && hrs ? (rate >= goal ? '✓ ' + money(rate - goal) + '/mh above your ' + money(goal) + ' goal' : '▼ ' + money(goal - rate) + '/mh under your ' + money(goal) + ' goal') : '');
     $('cGoalTxt').className = 'chGoal' + (goal && tot && hrs ? (rate >= goal ? ' ok' : ' low') : '');
     // rest of the day
     var left = 0, endV = $('cEnd').value, crewN = Number($('cCrew').value) || 0;
@@ -2140,7 +2159,8 @@
     if (left > 0) {
       plan += '<div><span>Rest of today</span><b>' + left.toFixed(2) + ' man-hrs</b></div>';
       if (rate) plan += '<div><span>At your current rate that\'s about</span><b>' + money(rate * left) + ' more</b></div>';
-      if (goal) {
+      if (goal && nPriced < nJobs) plan += '<div><span>Add a $ amount for every job to see what the rest of the day needs to bring in.</span></div>';
+      else if (goal) {
         var need = goal * (hrs + left) - tot;
         plan += need > 0 ? '<div class="hl"><span>To finish the day at ' + money(goal) + '/mh, still sell</span><b>' + money(need) + '</b><small>' + money(need / left) + ' per man-hour left</small></div>'
                          : '<div class="hl ok"><span>You\'ve already hit ' + money(goal) + '/mh for the full day</span><b>✓</b></div>';
