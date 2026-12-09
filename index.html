@@ -304,6 +304,12 @@ if ('serviceWorker' in navigator) {
   .leadChip svg { flex:none; }
   body.compactHdr .hdr .treeMark, .hdr > img { width:38px; height:38px; }
   .row .pill { white-space:nowrap; }
+
+  /* Crew leader's own row stands apart from the crew */
+  #crewList .row.leadRow { background:#E9F1FA; border:1px solid #C9DBEF; border-radius:14px; padding:12px 12px 12px 10px; margin:4px 0 2px; }
+  #crewList .row.leadRow .name { font-size:18px; font-weight:800; color:var(--deep); }
+  #crewList .leadTag { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#2F6DAA; margin-bottom:2px; }
+  #crewList .crewSep { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#5B6670; padding:14px 4px 4px; border-bottom:1px solid #E7EEF0; }
 </style>
 </head>
 <body>
@@ -1148,8 +1154,10 @@ if ('serviceWorker' in navigator) {
       var removable = !mine.length && name !== leader;
       var cur = mine.filter(function (e) { return e.open; })[0];
       var st = cur ? (cur.onLunch ? 'st-lunch' : 'st-on') : mine.length ? 'st-out' : other ? 'st-other' : '';
-      html += '<div class="row ' + st + '"><input type="checkbox" class="punch" ' + (selected[name] ? 'checked' : '') + ' onchange="toggleSel(' + ci + ', this.checked)">' +
-              '<div class="who"><div class="name">' + esc(name) + (name === leader ? '<span class="pill">lead</span>' : '') +
+      var isLead = name === leader;
+      if (!isLead && ci > 0 && crew[ci - 1] === leader) html += '<div class="crewSep">Crew · ' + (crew.length - 1) + '</div>';
+      html += '<div class="row ' + st + (isLead ? ' leadRow' : '') + '"><input type="checkbox" class="punch" ' + (selected[name] ? 'checked' : '') + ' onchange="toggleSel(' + ci + ', this.checked)">' +
+              '<div class="who">' + (isLead ? '<div class="leadTag">★ Crew leader</div>' : '') + '<div class="name">' + esc(name) +
               (state.isToday ? '<span class="stp ' + ({ 'st-on': 'on', 'st-lunch': 'lunch', 'st-out': 'out', 'st-other': 'other' }[st] || 'none') + '">' +
                 ({ 'st-on': 'On the clock', 'st-lunch': 'At lunch', 'st-out': 'Clocked out', 'st-other': 'Other crew' }[st] || 'Not in') + '</span>' : '') +
               (function () { var h = weekOf(name), lim = (state && state.otLimit) || 40; return h ? '<span class="pill' + (h >= lim ? ' ot' : '') + '">' + (h >= lim ? 'OT · ' : 'wk ') + h + ' h</span>' : ''; })() +
