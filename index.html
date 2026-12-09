@@ -509,6 +509,40 @@ if ('serviceWorker' in navigator) {
   .seg3 button svg { color:#7FA3C8; }
   .seg3 button.on { background:#fff; color:var(--deep); box-shadow:0 2px 6px rgba(0,0,0,.18); }
   .seg3 button.on svg { color:#2E8B57; }
+
+  /* ===== Hourly rate calculator ===== */
+  .calcTile { display:flex; align-items:center; gap:12px; width:100%; min-height:0; margin:6px 0 4px; padding:14px; border:0; border-radius:18px; text-align:left;
+    background:linear-gradient(135deg,#1A2B40 0%,#24456B 100%); color:#fff; box-shadow:0 6px 14px rgba(26,43,64,.18); }
+  .calcTile .ct1 { width:40px; height:40px; border-radius:12px; background:#1E7B4C; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; flex:none; }
+  .calcTile .ct2 { flex:1; display:flex; flex-direction:column; } .calcTile .ct2 b { font-size:16px; } .calcTile .ct2 small { font-size:12.5px; color:#C9D8E8; font-weight:500; }
+  .calcTile .ct3 { font-size:24px; color:#9FC3EA; }
+  #moreSheet.calcOpen .sheet { max-height:94vh; }
+  .calcBack { width:auto; min-height:0; margin:0 0 8px; padding:4px 0; border:0; background:none; color:#2F6DAA; font-size:15px; font-weight:700; }
+  .calcHero { background:linear-gradient(135deg,#1A2B40 0%,#24456B 100%); color:#fff; border-radius:20px; padding:16px; box-shadow:0 6px 14px rgba(26,43,64,.18); }
+  .chEye { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#9FC3EA; }
+  .chBig { display:flex; align-items:baseline; gap:8px; margin:6px 0 8px; } .chBig span { font-size:44px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; } .chBig small { font-size:14px; color:#C9D8E8; font-weight:600; }
+  .chRow { display:flex; gap:18px; font-size:13px; color:#C9D8E8; } .chRow b { color:#fff; font-size:15px; }
+  .chGoal { margin-top:8px; font-size:13px; font-weight:700; } .chGoal.ok { color:#7BE0A6; } .chGoal.low { color:#FFC46B; }
+  .cSec { font-size:13px; font-weight:800; color:var(--deep); margin:16px 0 6px; } .cSec small { display:block; font-weight:500; color:#5B6670; font-size:12px; margin-top:2px; }
+  .cRow { display:grid; grid-template-columns:1fr 92px 84px; grid-template-areas:"n a h" "n r r"; gap:4px 8px; align-items:center; padding:10px 0; border-bottom:1px solid #EEF2F6; position:relative; }
+  .cRow .cName { grid-area:n; min-width:0; } .cRow .cName b { display:block; font-size:15px; color:var(--deep); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cRow .cName small { font-size:12px; color:#7A8794; }
+  .cIn { display:flex; align-items:center; gap:4px; border:1.5px solid #D5DDE6; border-radius:12px; padding:0 8px; height:44px; margin:0; background:#fff; font-weight:700; color:#5B6670; font-size:13px; }
+  .cIn:focus-within { border-color:#2F6DAA; }
+  .cIn input { border:0 !important; box-shadow:none !important; outline:0; padding:0; min-height:0; height:100%; width:100%; min-width:0; font-size:16px; font-weight:700; color:var(--deep); background:transparent; text-align:right; -moz-appearance:textfield; }
+  .cIn input::-webkit-outer-spin-button, .cIn input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .cAmt { grid-area:a; } .cHrs { grid-area:h; } .cInd { grid-template-areas:"n h h"; }
+  .cRate { grid-area:r; text-align:right; font-size:12.5px; font-weight:800; color:#5B6670; min-height:15px; } .cRate.ok { color:#1E7A47; } .cRate.low { color:#9A6400; }
+  .cDel { position:absolute; right:-6px; top:-2px; width:26px; height:26px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:#EEF2F6; color:#5B6670; font-size:15px; }
+  .cAdd { width:100%; min-height:0; height:44px; margin:10px 0 0; border:1.5px dashed #B9C7D6; border-radius:14px; background:#fff; color:#2F6DAA; font-size:15px; font-weight:700; }
+  .cGrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .cGrid label { display:flex; flex-direction:column; gap:4px; margin:0; font-size:12.5px; font-weight:700; color:#5B6670; }
+  .cGrid input { height:46px; min-height:0; border-radius:12px; font-size:16px; font-weight:700; }
+  .cGrid input[readonly] { background:#F2F5F9; color:var(--deep); }
+  .cPlan { margin-top:12px; display:flex; flex-direction:column; gap:6px; }
+  .cPlan > div { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px 10px; background:#F6F8FB; border-radius:12px; padding:10px 12px; font-size:13.5px; color:#4A5560; }
+  .cPlan b { font-size:16px; color:var(--deep); } .cPlan small { width:100%; text-align:right; color:#5B6670; font-size:12px; }
+  .cPlan .hl { background:#FFF6E0; } .cPlan .hl b { color:#7A4A00; } .cPlan .hl.ok { background:#E6F5EC; } .cPlan .hl.ok b { color:#1E7A47; }
+  .cFoot { font-size:12px; color:#7A8794; margin:14px 0 4px; }
 </style>
 </head>
 <body>
@@ -2213,10 +2247,109 @@ if ('serviceWorker' in navigator) {
   }
   /* ---------- More menu ---------- */
   function openMore() { renderMore(); $('moreSheet').classList.remove('hide'); }
-  function closeMore() { var m = $('moreSheet'); if (m) m.classList.add('hide'); }
+  function closeMore() { var m = $('moreSheet'); if (m) { m.classList.add('hide'); m.classList.remove('calcOpen'); var t = m.querySelector('.shHead b'); if (t) t.textContent = 'More'; } }
+
+  /* ---------- Hourly rate calculator: job $ ÷ man-hours (numbers stay on this phone) ---------- */
+  function calcKey() { return 'rte_calc_' + (state ? state.day : '') + '_' + (leader || 'mgr'); }
+  function calcLoad() { try { return JSON.parse(localStorage.getItem(calcKey()) || '{}'); } catch (e) { return {}; } }
+  function calcSave(d) { try { localStorage.setItem(calcKey(), JSON.stringify(d)); } catch (e) {} }
+  function calcRows() {
+    var out = [], byName = {}, ind = 0, now = Date.now();
+    ((leader && state && state.stops) || []).forEach(function (st) {
+      var h = st.total !== '' && st.total != null ? Number(st.total) : (st.open && st.arrMs ? (now - st.arrMs) / 3600000 * st.count : 0);
+      if (st.type === 'Indirect') { ind += h; return; }
+      if (st.type === 'Dump') { if (!st.side && !(st.charge || []).length && !st.chargeSplit) ind += 0; return; }   // dump time is already inside the jobs it was charged to
+      if (!byName[st.name]) { byName[st.name] = { name: st.name, hrs: 0, open: false }; out.push(byName[st.name]); }
+      byName[st.name].hrs += h; if (st.open) byName[st.name].open = true;
+    });
+    return { jobs: out, ind: ind };
+  }
+  function openCalc() {
+    var m = $('moreSheet'); m.classList.add('calcOpen'); m.querySelector('.shHead b').textContent = 'Hourly rate';
+    var d = calcLoad(), r = calcRows();
+    var goal = d.goal != null ? d.goal : (localStorage.getItem('rte_calc_goal') || '');
+    var endAt = d.endAt || localStorage.getItem('rte_calc_end') || '17:00';
+    var crewN = d.crewN != null ? d.crewN : (leader ? onClock().length : '');
+    var money = function (v) { return v == null ? '' : v; };
+    var row = function (key, name, hrs, sub, removable) {
+      return '<div class="cRow" data-k="' + esc(key) + '"><div class="cName"><b>' + esc(name) + '</b><small>' + sub + '</small></div>' +
+        '<label class="cIn cAmt"><span>$</span><input type="number" inputmode="decimal" min="0" step="1" placeholder="0" data-f="amt" value="' + money((d.amt || {})[key]) + '" oninput="calcUpd()"></label>' +
+        '<label class="cIn cHrs"><input type="number" inputmode="decimal" min="0" step="0.25" data-f="hrs" value="' + (((d.hrs || {})[key]) != null ? d.hrs[key] : (Math.round(hrs * 100) / 100)) + '" oninput="calcUpd()"><span>mh</span></label>' +
+        '<span class="cRate" data-rate></span>' + (removable ? '<button class="cDel" onclick="calcDelExtra(\'' + esc(key) + '\')" aria-label="Remove">×</button>' : '') + '</div>';
+    };
+    var jobsHtml = r.jobs.map(function (j) { return row(j.name, j.name, j.hrs, j.open ? 'in progress' : 'from today\'s log', false); }).join('');
+    var extraHtml = (d.extra || []).map(function (x) { return row(x.k, x.name, 0, 'added by hand', true); }).join('');
+    $('moreBody').innerHTML =
+      '<button class="calcBack" onclick="closeCalc()">‹ More</button>' +
+      '<div class="calcHero"><div class="chEye">' + (state && state.isToday ? 'Today' : esc(state ? state.dayLabel : '')) + (leader ? ' · ' + esc(leader) + '\'s crew' : '') + '</div>' +
+        '<div class="chBig"><span id="cRate">$0</span><small>per man-hour</small></div>' +
+        '<div class="chRow"><span><b id="cTot">$0</b> job total</span><span><b id="cHrs">0.00</b> man-hrs</span></div><div class="chGoal" id="cGoalTxt"></div></div>' +
+      '<div class="cSec">Jobs <small>man-hours are filled in from today; type each job\'s $ amount</small></div>' +
+      '<div id="cRows">' + (jobsHtml + extraHtml || '<p class="muted">No jobs logged ' + (state && state.isToday ? 'yet today' : 'this day') + '. Add one below.</p>') + '</div>' +
+      '<button class="cAdd" onclick="calcAddExtra()">+ Add a job</button>' +
+      (r.ind ? '<div class="cRow cInd"><div class="cName"><b>Indirect time</b><small>no charge, counts toward man-hours</small></div><label class="cIn cHrs"><input type="number" inputmode="decimal" min="0" step="0.25" id="cInd" value="' + (d.ind != null ? d.ind : Math.round(r.ind * 100) / 100) + '" oninput="calcUpd()"><span>mh</span></label></div>' : '') +
+      '<div class="cSec">Goal &amp; rest of the day</div>' +
+      '<div class="cGrid"><label>Goal $/man-hr<input type="number" inputmode="decimal" min="0" id="cGoal" value="' + esc(goal) + '" placeholder="e.g. 120" oninput="calcUpd()"></label>' +
+        '<label>Day ends at<input type="time" id="cEnd" value="' + esc(endAt) + '" oninput="calcUpd()"></label>' +
+        '<label>Crew working<input type="number" inputmode="numeric" min="0" id="cCrew" value="' + esc(crewN) + '" oninput="calcUpd()"></label>' +
+        '<label>Man-hrs left<input type="number" id="cLeft" readonly tabindex="-1"></label></div>' +
+      '<div class="cPlan" id="cPlan"></div>' +
+      '<p class="cFoot">Numbers you type stay on this phone only. Man-hours include each job\'s drive and dump time, same as the job totals on the sheet.</p>';
+    calcUpd();
+  }
+  function closeCalc() { var m = $('moreSheet'); m.classList.remove('calcOpen'); m.querySelector('.shHead b').textContent = 'More'; renderMore(); }
+  function calcAddExtra() {
+    var name = prompt('Job name?'); if (!name) return;
+    var d = calcLoad(); d.extra = d.extra || []; d.extra.push({ k: 'x:' + Date.now(), name: name }); calcSave(d); openCalc();
+  }
+  function calcDelExtra(k) {
+    var d = calcLoad(); d.extra = (d.extra || []).filter(function (x) { return x.k !== k; });
+    if (d.amt) delete d.amt[k]; if (d.hrs) delete d.hrs[k]; calcSave(d); openCalc();
+  }
+  function calcUpd() {
+    var d = calcLoad(); d.amt = {}; d.hrs = {};
+    var tot = 0, hrs = 0, goal = Number(($('cGoal') || {}).value) || 0;
+    var money = function (v) { return '$' + Math.round(v).toLocaleString(); };
+    Array.prototype.forEach.call(document.querySelectorAll('#cRows .cRow'), function (r) {
+      var k = r.getAttribute('data-k'), a = r.querySelector('[data-f=amt]').value, h = r.querySelector('[data-f=hrs]').value;
+      if (a !== '') d.amt[k] = a; d.hrs[k] = h;
+      var av = Number(a) || 0, hv = Number(h) || 0; tot += av; hrs += hv;
+      var rt = r.querySelector('[data-rate]');
+      rt.textContent = av && hv ? money(av / hv) + '/mh' : '';
+      rt.className = 'cRate' + (av && hv && goal ? (av / hv >= goal ? ' ok' : ' low') : '');
+    });
+    if ($('cInd')) { d.ind = $('cInd').value; hrs += Number($('cInd').value) || 0; }
+    d.goal = $('cGoal').value; d.endAt = $('cEnd').value; d.crewN = $('cCrew').value;
+    try { if (d.goal) localStorage.setItem('rte_calc_goal', d.goal); if (d.endAt) localStorage.setItem('rte_calc_end', d.endAt); } catch (e) {}
+    calcSave(d);
+    var rate = hrs ? tot / hrs : 0;
+    $('cRate').textContent = hrs && tot ? money(rate) : '$0'; $('cTot').textContent = money(tot); $('cHrs').textContent = hrs.toFixed(2);
+    $('cGoalTxt').innerHTML = goal && tot && hrs ? (rate >= goal ? '✓ ' + money(rate - goal) + '/mh above your ' + money(goal) + ' goal' : '▼ ' + money(goal - rate) + '/mh under your ' + money(goal) + ' goal') : '';
+    $('cGoalTxt').className = 'chGoal' + (goal && tot && hrs ? (rate >= goal ? ' ok' : ' low') : '');
+    // rest of the day
+    var left = 0, endV = $('cEnd').value, crewN = Number($('cCrew').value) || 0;
+    if (state && state.isToday && endV) {
+      var p = endV.split(':'), end = new Date(); end.setHours(+p[0], +p[1], 0, 0);
+      left = Math.max(0, (end.getTime() - Date.now()) / 3600000) * crewN;
+    }
+    $('cLeft').value = left ? left.toFixed(2) : '0';
+    var plan = '';
+    if (left > 0) {
+      plan += '<div><span>Rest of today</span><b>' + left.toFixed(2) + ' man-hrs</b></div>';
+      if (rate) plan += '<div><span>At your current rate that\'s about</span><b>' + money(rate * left) + ' more</b></div>';
+      if (goal) {
+        var need = goal * (hrs + left) - tot;
+        plan += need > 0 ? '<div class="hl"><span>To finish the day at ' + money(goal) + '/mh, still sell</span><b>' + money(need) + '</b><small>' + money(need / left) + ' per man-hour left</small></div>'
+                         : '<div class="hl ok"><span>You\'ve already hit ' + money(goal) + '/mh for the full day</span><b>✓</b></div>';
+      }
+    } else if (state && state.isToday) plan = '<div><span>No time left before the end of the day you set.</span></div>';
+    $('cPlan').innerHTML = plan;
+  }
+
   function renderMore() {
     var mgrRole = !!(state && state.approver), html = '';
     var guides = (mgrRole ? ['manager', 'leader', 'member'] : leader ? ['leader', 'member'] : ['member']).concat(['calc']);
+    if (state && (leader || state.approver)) html += '<button class="calcTile" onclick="openCalc()"><span class="ct1">$</span><span class="ct2"><b>Hourly rate calculator</b><small>Job $ ÷ man-hours, with today\'s hours filled in</small></span><span class="ct3">›</span></button>';
     html += '<div class="sec">GUIDES</div>' + guides.map(function (k) {
       return '<a class="mi" href="' + GUIDES[k][1] + '" target="_blank" rel="noopener" onclick="closeMore()"><i>' + (k === 'calc' ? '🧮' : '📘') + '</i>' + esc({ manager: 'Manager Guide', leader: 'Crew Leader Guide', member: 'Crew Member Guide', calc: 'How Hours Are Calculated' }[k]) + '</a>';
     }).join('');
