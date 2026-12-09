@@ -145,8 +145,16 @@ if ('serviceWorker' in navigator) {
   #doneBox .who { font-size:14px; margin-top:6px; opacity:.92; }
   #arriveBanner { background:#FFF1C2; color:#6B4A00; }
   #yardPop { position:fixed; inset:0; z-index:25; display:none; background:rgba(20,30,45,.45); padding:0 16px; }
-  .yardOpt { display:block; text-decoration:none; background:var(--dark); color:#fff; border-radius:12px; padding:14px 12px; margin:8px 0; text-align:center; }
-  .yardOpt b { display:block; font-size:18px; } .yardOpt span { display:block; font-size:12px; opacity:.85; margin-top:2px; }
+  .yardBtn { display:flex; align-items:center; gap:12px; width:100%; border:0; border-radius:14px; padding:12px 14px; background:linear-gradient(135deg,#1A2B40,#2F4C6E); color:#fff; text-align:left; cursor:pointer; box-shadow:0 2px 6px rgba(26,43,64,.25); font:inherit; }
+  .yardBtn:active { transform:scale(.98); }
+  .yardBtn .ic { flex:none; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center; }
+  .yardBtn .tx { flex:1; } .yardBtn .tx b { display:block; font-size:18px; } .yardBtn .tx span { display:block; font-size:12.5px; opacity:.8; margin-top:1px; }
+  .yardBtn .chev { flex:none; opacity:.7; }
+  .yardOpt { display:flex; align-items:center; gap:12px; text-decoration:none; background:#fff; color:var(--deep); border:1.5px solid var(--light); border-radius:14px; padding:12px; margin:10px 0; }
+  .yardOpt:active { background:var(--light); }
+  .yardOpt .ic { flex:none; width:40px; height:40px; border-radius:50%; background:var(--light); color:var(--dark); display:flex; align-items:center; justify-content:center; }
+  .yardOpt .tx { flex:1; } .yardOpt b { display:block; font-size:17px; color:var(--deep); } .yardOpt span { display:block; font-size:12.5px; color:#5B6670; margin-top:2px; }
+  .yardOpt .chev { flex:none; color:#98A4B0; }
   #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#222; color:#fff; padding:11px 16px; border-radius:10px; font-size:15px; display:none; max-width:90%; z-index:20; }
   #toast.err { background:var(--stop); }
   #syncPill { position:fixed; top:8px; right:8px; z-index:20; display:none; font-size:12px; font-weight:600; color:var(--deep);
@@ -1037,18 +1045,18 @@ if ('serviceWorker' in navigator) {
     var y = (state && state.yards) || [];
     if (!y.length || !state.isToday) return '';
     return '<div style="margin-top:14px;border-top:1px solid #e7eef0;padding-top:12px">' +
-      '<button class="big" style="background:#fff;color:var(--dark);border:2px solid var(--dark)" onclick="askYard()">🏠 Back to Yard</button></div>';
+      '<button class="yardBtn" onclick="askYard()"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></span><span class="tx"><b>Back to Yard</b><span>Directions in Google Maps</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button></div>';
   }
   /** Pop-up: which yard? Each choice opens Google Maps with driving directions. */
   function askYard() {
     var y = state.yards, b = $('yardPop');
     b.innerHTML = '<div class="card" style="max-width:360px;margin:22vh auto 0">' +
-      '<h2 style="margin-top:0">Which yard?</h2>' +
+      '<h2 style="margin:0 0 2px">Which yard?</h2><p class="muted" style="margin:0 0 4px">Opens driving directions in Google Maps.</p>' +
       y.map(function (x, i) {
         return '<a class="yardOpt" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(x.addr) +
-          '" target="_blank" rel="noopener" onclick="yardPicked(' + i + ')"><b>' + esc(x.name) + '</b><span>' + esc(x.addr) + '</span></a>';
+          '" target="_blank" rel="noopener" onclick="yardPicked(' + i + ')"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="tx"><b>' + esc(x.name) + '</b><span>' + esc(x.addr) + '</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>';
       }).join('') +
-      '<button class="small" style="margin-top:8px" onclick="closeYard()">Cancel</button></div>';
+      '<button class="small" style="margin-top:6px;width:100%" onclick="closeYard()">Cancel</button></div>';
     b.style.display = 'block';
   }
   function closeYard() { $('yardPop').style.display = 'none'; }
