@@ -280,6 +280,17 @@ if ('serviceWorker' in navigator) {
   .hdr .treeMark { display:none; width:38px; height:38px; border-radius:50%; flex:none; }
   body.compactHdr header .brand { display:none; }
   body.compactHdr .hdr .treeMark { display:block; }
+
+  /* dump charge choice */
+  .cmode { display:flex; gap:10px; align-items:flex-start; padding:8px 0; margin:0; font-weight:500; cursor:pointer; }
+  .cmode input[type=radio] { width:22px; height:22px; flex:none; margin:1px 0 0; accent-color:var(--dark); }
+  .splitNote { display:block; font-size:12px; color:#5B6670; font-weight:400; margin-top:2px; line-height:1.35; }
+
+  /* one-tap sign-in for this phone's crew leader */
+  #setup.ownerMode > :not(#ownerBox) { display:none !important; }
+
+  #stopList .status a, #stopList .status a:visited { color:inherit; text-decoration:none; }
+  #stopList .editlink { color:var(--dark) !important; text-decoration:none; font-weight:600; }
 </style>
 </head>
 <body>
@@ -299,6 +310,7 @@ if ('serviceWorker' in navigator) {
   <div id="arriveBanner" class="banner hide"></div>
 
   <div id="setup" class="card hide">
+    <div id="ownerBox" class="hide"></div>
     <div class="seg" style="margin-bottom:10px"><button id="modeLead" onclick="setMode('lead')">I'm the crew leader</button><button id="modeSelf" onclick="setMode('self')">Check my hours</button></div>
     <h2 id="setupTitle">Who's running the crew?</h2>
     <label for="leaderSelect" id="setupLabel">Crew leader</label>
@@ -453,7 +465,8 @@ if ('serviceWorker' in navigator) {
   var GUIDES = {
     manager: ['Manager guide', 'https://docs.google.com/document/d/133ebVNed8-TIUkDM_uoa29njz3sL-mzLi5wcflm4yVk/view'],
     leader: ['Crew leader guide', 'https://docs.google.com/document/d/1v7SinwSC5J0qlSFgmzU08GapTjGySWetvvpxJjArm1I/view'],
-    member: ['Crew member guide', 'https://docs.google.com/document/d/1dV5HgDDoitFbcppLTOxBjFKaHCH2GGYqr-TCpXJHIfI/view']
+    member: ['Crew member guide', 'https://docs.google.com/document/d/1dV5HgDDoitFbcppLTOxBjFKaHCH2GGYqr-TCpXJHIfI/view'],
+    calc: ['How hours are calculated', 'https://docs.google.com/document/d/1yXrANz9S7JQr9rmKj9QuNc8Il-tIhUL5RV94rUmr1GQ/view']
   };
   /** Owners/managers/office see all three; a crew leader on their crew screen sees leader + member; everyone else sees the member guide. */
   function renderGuides() {
@@ -600,7 +613,7 @@ if ('serviceWorker' in navigator) {
           (j.type === 'Job' && m.canEdit ? '<div class="status">Department <select onchange="mgrDept(' + j.row + ',this.value)" style="width:auto;display:inline-block;padding:4px">' +
             ['GTC', 'PHC', 'Stump'].map(function (d) { return '<option' + (d === (j.dept || 'GTC') ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select></div>' : '') +
           '<div class="status">' + esc(j.arrText) + ' – ' + esc(j.leaveText || 'now') + ' · ' + j.count + ' crew' + (j.total !== '' ? ' · <b>' + Number(j.total).toFixed(2) + ' man-hrs</b>' : '') + '</div>' +
-          (j.charge.length ? '<div class="status">→ ' + j.charge.map(function (c) { return esc(c.name) + ' ' + c.pct + '%'; }).join(', ') + '</div>' : '') +
+          (j.chargeSplit ? '<div class="status">' + splitNote(j.charge) + '</div>' : j.charge.length ? '<div class="status">→ ' + j.charge.map(function (c) { return esc(c.name) + ' ' + c.pct + '%'; }).join(', ') + '</div>' : '') +
           (j.dept === 'PHC' && j.treat ? '<div class="status">Treatment: ' + esc(j.treat) + '</div>' : '') +
           (equip ? '<div class="status">' + equip + '</div>' : '') + '<div class="loc">' + esc(j.crew) + '</div>' + flagHtml(j.check, j.reviewed) + '</div></div>';
       });
@@ -796,7 +809,7 @@ if ('serviceWorker' in navigator) {
     if (fn === 'leaveStop') state.stops.forEach(function (x) {
       if (x.open && (x.row === args[1] || (args[1] === 'open' && !x.side) || (args[1] === 'openside' && x.side))) {
         x.open = false; x.leaveText = hm; x.row = 'q'; var info = args[2] || {};
-        if (info.charge) x.charge = info.charge; if (info.done) x.done = info.done;
+        if (info.charge) { x.chargeSplit = !!(info.charge[0] && info.charge[0].split); x.charge = x.chargeSplit ? [] : info.charge; } if (info.done) x.done = info.done;
       }
     });
     if (!noRender) render();
@@ -1186,34 +1199,56 @@ if ('serviceWorker' in navigator) {
     var seen = {};
     return state.stops.filter(function (s) { return s.type === 'Job' && !s.side && !seen[s.name] && (seen[s.name] = 1); }).map(function (s) { return s.name; });
   }
-  /** Checkbox + % for each of today's jobs. current = [{name, pct}] */
-  function chargeHtml(px, current) {
+  /** How a dump run is charged: split across today's jobs by job time, or all to one job. */
+  var chargeKeep = {};
+  function splitNote(list) {
+    return '<span class="splitNote">Split by job time across today\'s jobs' + (list && list.length ? ': ' + list.map(function (c) { return esc(c.name) + ' ' + c.pct + '%'; }).join(' · ') : ' (worked out as jobs are logged)') + '</span>';
+  }
+  function chargeHtml(px, current, isSplit) {
     var names = jobNames();
-    (current || []).forEach(function (c) { if (names.indexOf(c.name) === -1) names.push(c.name); });
-    var pct = {}; (current || []).forEach(function (c) { pct[c.name] = c.pct; });
-    return '<div id="' + px + 'Charge">' + names.map(function (n, i) {
-      var on = pct[n] != null;
-      return '<div class="drive-row"><input type="checkbox" class="' + px + 'chk" data-i="' + i + '"' + (on ? ' checked' : '') + ' onchange="chargeEven(\'' + px + '\')">' +
-        '<div class="who"><div class="name">' + esc(n) + '</div></div>' +
-        '<input type="number" class="' + px + 'pct" data-name="' + esc(n) + '" min="0" max="100" step="1" inputmode="numeric" value="' + (on ? pct[n] : '') + '" oninput="chargeSum(\'' + px + '\')"> <span class="muted">%</span></div>';
-    }).join('') +
-      '<div class="drive-row"><input type="checkbox" class="' + px + 'chk" data-i="' + names.length + '" onchange="chargeEven(\'' + px + '\')">' +
-      '<div class="who"><input type="text" id="' + px + 'Other" placeholder="Other job (not on today\'s list)" oninput="otherName(\'' + px + '\')"></div>' +
-      '<input type="number" class="' + px + 'pct" data-name="" data-other="1" min="0" max="100" step="1" inputmode="numeric" value="" oninput="chargeSum(\'' + px + '\')"> <span class="muted">%</span></div>' +
-      '<div class="totals" id="' + px + 'ChargeSum"></div></div>';
+    current = current || [];
+    if (!isSplit) current.forEach(function (c) { if (names.indexOf(c.name) === -1) names.push(c.name); });
+    var multi = !isSplit && current.length > 1, one = !isSplit && current.length === 1 ? current[0].name : '';
+    var mode = isSplit ? 'split' : one ? 'one' : multi ? 'keep' : (names.length ? 'split' : 'one');
+    chargeKeep[px] = multi ? current : null;
+    var r = function (v, label, note) {
+      return '<label class="cmode"><input type="radio" name="' + px + 'Mode" value="' + v + '"' + (mode === v ? ' checked' : '') + ' onchange="chargeMode(\'' + px + '\')">' +
+        '<span><b>' + label + '</b>' + (note ? '<span class="splitNote">' + note + '</span>' : '') + '</span></label>';
+    };
+    return '<div id="' + px + 'Charge">' +
+      r('split', 'Split across today\'s jobs by job time', 'Each job gets its share by how long it took today (a 1-hour job and a 7-hour job get 1/8 and 7/8).') +
+      r('one', 'All to one job', '') +
+      '<div id="' + px + 'One" class="' + (mode === 'one' ? '' : 'hide') + '" style="margin:4px 0 8px 34px"><select id="' + px + 'Job" onchange="chargeMode(\'' + px + '\')">' +
+        names.map(function (n) { return '<option' + (n === one ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') +
+        '<option value="__other"' + (!names.length ? ' selected' : '') + '>Other job (not on today\'s list)…</option></select>' +
+        '<input type="text" id="' + px + 'Other" class="' + (names.length ? 'hide' : '') + '" placeholder="Other job name" style="margin-top:6px"></div>' +
+      (multi ? r('keep', 'Keep the current split', current.map(function (c) { return esc(c.name) + ' ' + c.pct + '%'; }).join(' · ')) : '') +
+      '</div>';
+  }
+  function chargeMode(px) {
+    var m = document.querySelector('input[name="' + px + 'Mode"]:checked'), one = $(px + 'One');
+    if (one) one.classList.toggle('hide', !m || m.value !== 'one');
+    var sel = $(px + 'Job'), oth = $(px + 'Other');
+    if (sel && oth) oth.classList.toggle('hide', sel.value !== '__other');
+  }
+  function chargeOk(px, list) {
+    if (list && list[0] && list[0].split) return true;
+    if (!list || !list.length || !list[0].name) { toast(document.querySelector('input[name="' + px + 'Mode"][value="one"]:checked') && $(px + 'Job') && $(px + 'Job').value === '__other' ? 'Type the name of the other job.' : 'Pick the job this dump run was for.', true); return false; }
+    return true;
+  }
+  function collectCharge(px) {
+    var m = document.querySelector('input[name="' + px + 'Mode"]:checked'), v = m ? m.value : 'split';
+    if (v === 'split') return [{ split: true }];
+    if (v === 'keep') return chargeKeep[px] || [];
+    var sel = $(px + 'Job'), name = sel ? sel.value : '';
+    if (name === '__other') name = ($(px + 'Other').value || '').trim();
+    return name ? [{ name: name, pct: 100 }] : [];
   }
   function otherName(px) {
     var v = $(px + 'Other').value.trim(), p = document.querySelector('.' + px + 'pct[data-other]');
     p.setAttribute('data-name', v);
     var chk = document.querySelectorAll('.' + px + 'chk'); var c = chk[chk.length - 1];
     if (v && !c.checked) { c.checked = true; chargeEven(px); }
-  }
-  function chargeOk(px, list) {
-    var t = list.reduce(function (a, x) { return a + x.pct; }, 0);
-    if (!list.length) { toast('Pick which job(s) this dump run was for.', true); return false; }
-    if (list.some(function (x) { return !x.name; })) { toast('Type the name of the other job.', true); return false; }
-    if (t !== 100) { toast('The dump split has to add up to 100%.', true); return false; }
-    return true;
   }
   function chargeEven(px) {
     var chks = document.querySelectorAll('.' + px + 'chk'), pcts = document.querySelectorAll('.' + px + 'pct');
@@ -1226,11 +1261,6 @@ if ('serviceWorker' in navigator) {
     var t = Array.prototype.reduce.call(document.querySelectorAll('.' + px + 'pct'), function (a, i) { return a + (Number(i.value) || 0); }, 0);
     var el = $(px + 'ChargeSum'); if (!el) return;
     el.innerHTML = t ? 'Split ' + t + '% ' + (t === 100 ? '<span class="ok-text">✓</span>' : '<span class="bad-text">(needs to be 100%)</span>') : '';
-  }
-  function collectCharge(px) {
-    return Array.prototype.map.call(document.querySelectorAll('.' + px + 'pct'), function (i) { return { name: i.getAttribute('data-name'), pct: Number(i.value) || 0 }; })
-      .filter(function (c) { return c.pct > 0; })
-      .map(function (c) { return { name: c.name.trim(), pct: c.pct }; });
   }
   /** Chips for everyone on today's crew: clocked-in people can be checked, others shown greyed. */
   function allCrewChips(cls, checkedFn) {
@@ -1258,7 +1288,7 @@ if ('serviceWorker' in navigator) {
         (s.arrLoc ? '<div class="loc">📍 ' + esc(s.arrLoc) + '</div>' : '') + flagHtml(s.check, s.reviewed) +
         '<label>' + (s.type === 'Dump' ? 'Who went to the dump' : 'Crew on this ' + typeWord(s.type)) + '</label>' + crewChips(pool, function (n) { return stopCrew.indexOf(n) > -1; }, 'lvcrew') +
         (s.type === 'Job' ? '<label for="lvDone">Is the job completed at the time you leave?</label><select id="lvDone"><option value="Y">Yes</option><option value="N">No</option></select>' + deptHtml('lvDept', s.dept) + treatHtml('lvTreat', s.treat, s.dept) + equipHtml('lv', s) : '') +
-        (s.type === 'Dump' ? '<label>Charge this dump run to</label>' + chargeHtml('lv', s.charge) : '') +
+        (s.type === 'Dump' ? '<label>Charge this dump run to</label>' + chargeHtml('lv', s.charge, s.chargeSplit) : '') +
         '<label for="lvNotes">Notes (optional)</label><input type="text" id="lvNotes" value="' + esc(s.notes) + '" placeholder="e.g. reschedule for bucket">' +
         '<button class="big out" onclick="doLeave(' + s.row + ')">' + (s.type === 'Indirect' ? 'Stop Indirect Time' : s.type === 'Dump' ? 'End Dump Run' : 'Leave Job') + '</button>' +
         (s.type !== 'Dump' && !side ?
@@ -1285,7 +1315,7 @@ if ('serviceWorker' in navigator) {
         return off.length ? '<div class="chips">' + off.map(function (n) { return '<span class="chip" style="opacity:.55">' + esc(n) + ' · not clocked in</span>'; }).join('') + '</div>'
           : (crew.length <= 1 ? '<p class="muted">Only you are on today\'s crew. Tap “+ Add” at the top to add crew members, then clock them in.</p>' : ''); })() +
       '<button class="big go" onclick="doArrive()"' + (on.length ? '' : ' disabled') + '>' + (stopType === 'Job' ? 'Arrive at Job' : stopType === 'Dump' ? 'Start Dump Run' : 'Start Indirect Time') + '</button>' +
-      '<p class="muted">' + (stopType === 'Dump' ? 'Drive time to the dump counts as dump time. When you end the run, pick which jobs it was for.' :
+      '<p class="muted">' + (stopType === 'Dump' ? 'Drive time to the dump counts as dump time. When you end the run, split it across today\'s jobs by job time, or charge it all to one job.' :
         'Drive time from the last stop (or from clock-in) is added to this ' + typeWord(stopType) + ' automatically.') + '</p>' + yardHtml();
   }
   /* ---------- Back to Yard: directions in Google Maps to the yard they pick ---------- */
@@ -1369,7 +1399,7 @@ if ('serviceWorker' in navigator) {
     c.innerHTML = '<h2>Dump run<span class="pill">since ' + esc(d.arrText) + '</span></h2>' +
       '<div class="status on">' + fmtDur(Date.now() - d.arrMs) + ' · ' + esc(d.crew) + '</div>' + flagHtml(d.check, d.reviewed) +
       '<input type="hidden" id="sdNames" value="' + esc(d.crew) + '">' +
-      '<label>Charge this dump run to</label>' + chargeHtml('sd', d.charge) +
+      '<label>Charge this dump run to</label>' + chargeHtml('sd', d.charge, d.chargeSplit) +
       '<button class="big out" onclick="doEndSide(' + d.row + ')">End Dump Run</button>';
     chargeSum('sd');
   }
@@ -1387,7 +1417,7 @@ if ('serviceWorker' in navigator) {
       else if (s.type === 'Dump') {
         var own = (Number(s.total) || 0) + (s.dumpOut || 0);
         nums = own.toFixed(2) + ' man-hrs' + (s.side ? '' : ' (incl. drive ' + fmtMin(s.drUsed) + ')') +
-          (s.charge.length ? ' → ' + s.charge.map(function (c) { return esc(c.name) + ' ' + c.pct + '%'; }).join(', ') : '');
+          (s.chargeSplit ? splitNote(s.charge) : s.charge.length ? ' → ' + s.charge.map(function (c) { return esc(c.name) + ' ' + c.pct + '%'; }).join(', ') : '');
       } else {
         nums = 'On site ' + (s.onsite === '' ? '' : Number(s.onsite).toFixed(2)) + ' h × ' + s.count + ' · drive ' + fmtMin(s.drUsed) + (s.drAdj ? ' (adjusted)' : '') +
           (s.away ? ' · −' + Number(s.away).toFixed(2) + ' at dump' : '') + (s.dumpIn ? ' · +' + Number(s.dumpIn).toFixed(2) + ' dump' : '') +
@@ -1415,7 +1445,7 @@ if ('serviceWorker' in navigator) {
       '<div><label>' + (s.type === 'Dump' ? 'Ended' : 'Left') + '</label><input type="time" id="esLeave" value="' + s.leaveHHMM + '"></div></div>' +
       '<label>Crew</label>' + crewChips(pool, function (n) { return stopCrew.indexOf(n) > -1; }, 'escrew') +
       (s.type === 'Job' ? '<label>Was the job completed at the time you left?</label><select id="esDone"><option value="">-</option><option value="Y"' + (s.done === 'Y' ? ' selected' : '') + '>Yes</option><option value="N"' + (s.done === 'N' ? ' selected' : '') + '>No</option></select>' + deptHtml('esDept', s.dept) + treatHtml('esTreat', s.treat, s.dept) + equipHtml('es', s) : '') +
-      (s.type === 'Dump' ? '<label>Charge to</label>' + chargeHtml('es', s.charge) : '') +
+      (s.type === 'Dump' ? '<label>Charge to</label>' + chargeHtml('es', s.charge, s.chargeSplit) : '') +
       '<label>Notes</label><input type="text" id="esNotes" value="' + esc(s.notes) + '">' +
       '<p class="muted">Changing times or crew adds a yellow flag for a manager to review.</p>' +
       '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="small" onclick="saveStopEdit(' + s.row + ',\'' + s.type + '\')">Save</button>' +
@@ -1734,7 +1764,7 @@ if ('serviceWorker' in navigator) {
       var jobs = (x.jobs || []).map(function (j) {
         var cls = j.type === 'Dump' ? 'lunch' : j.type === 'Indirect' ? 'other' : 'on';
         return '<div class="jl"><i class="dot ' + cls + '"></i><div class="jn"><div>' + esc(j.name) + (j.dept && j.dept !== 'GTC' ? ' <span class="pill">' + esc(j.dept) + '</span>' : '') + '</div>' +
-          '<div class="status">' + esc(j.from) + ' – ' + (j.open ? 'now' : esc(j.to)) + '</div></div><div class="jh">' + (j.open ? '…' : hh(j.hours)) + '</div></div>';
+          '<div class="status">' + esc(j.from) + ' – ' + (j.open ? 'now' : esc(j.to)) + '</div>' + (j.split ? splitNote(j.charge) : '') + '</div><div class="jh">' + (j.open ? '…' : hh(j.hours)) + '</div></div>';
       }).join('');
       var foot = x.otherHrs ? '<div class="jl sub"><i class="dot none"></i><div class="jn">Drive &amp; other</div><div class="jh">' + hh(x.otherHrs) + '</div></div>' : '';
       return '<div class="card dayCard"><div class="dh"><b>' + esc(x.label) + '</b><span class="dhrs">' + (x.hours ? hh(x.hours) + ' hrs' : '–') + '</span></div>' + shifts +
@@ -1820,9 +1850,9 @@ if ('serviceWorker' in navigator) {
   function closeMore() { var m = $('moreSheet'); if (m) m.classList.add('hide'); }
   function renderMore() {
     var mgrRole = !!(state && state.approver), html = '';
-    var guides = mgrRole ? ['manager', 'leader', 'member'] : leader ? ['leader', 'member'] : ['member'];
+    var guides = (mgrRole ? ['manager', 'leader', 'member'] : leader ? ['leader', 'member'] : ['member']).concat(['calc']);
     html += '<div class="sec">GUIDES</div>' + guides.map(function (k) {
-      return '<a class="mi" href="' + GUIDES[k][1] + '" target="_blank" rel="noopener" onclick="closeMore()"><i>📘</i>' + esc({ manager: 'Manager Guide', leader: 'Crew Leader Guide', member: 'Crew Member Guide' }[k]) + '</a>';
+      return '<a class="mi" href="' + GUIDES[k][1] + '" target="_blank" rel="noopener" onclick="closeMore()"><i>' + (k === 'calc' ? '🧮' : '📘') + '</i>' + esc({ manager: 'Manager Guide', leader: 'Crew Leader Guide', member: 'Crew Member Guide', calc: 'How Hours Are Calculated' }[k]) + '</a>';
     }).join('');
     html += '<div class="sec">THIS PHONE</div>';
     html += '<button class="mi" onclick="closeMore();leaveOverlays();setView(\'home\');setupMode=\'lead\';showSetup();setMode(\'lead\');window.scrollTo(0,0)"><i>⇄</i>' + (leader ? 'Switch crew leader' : 'Pick crew leader') + '</button>';
@@ -1837,8 +1867,33 @@ if ('serviceWorker' in navigator) {
   /** Log out: managers end their manager login on this phone; crew leaders go back to the name screen. */
   function logOutPhone() {
     if (state && state.mgrLogin) { mgrLogout(); return; }
+    localStorage.removeItem('rte_owner'); ownerSkip = false;
     leaveOverlays(); setView('home'); goHome();
   }
+
+
+  /* ---------- This phone's own crew leader: one tap back in ---------- */
+  var ownerSkip = false;
+  function phoneOwner() { var o = localStorage.getItem('rte_owner'); return o && localStorage.getItem('rte_pin_' + o) && state && state.roster.indexOf(o) > -1 ? o : ''; }
+  function renderOwner() {
+    var box = $('ownerBox'), st = $('setup'); if (!box || !st) return;
+    var o = phoneOwner();
+    var on = !!o && !ownerSkip && setupMode === 'lead' && !st.classList.contains('hide');
+    st.classList.toggle('ownerMode', on); box.classList.toggle('hide', !on);
+    if (!on) return;
+    box.innerHTML = '<h2 style="margin-top:0">Welcome back</h2>' +
+      '<button class="big in" onclick="ownerGo()">Continue as ' + esc(o) + '</button>' +
+      '<p class="muted" style="text-align:center;margin:12px 0 0"><a href="#" onclick="ownerOther();return false">Someone else is running the crew</a> · ' +
+      '<a href="#" onclick="ownerOther();setMode(\'self\');return false">Check my hours</a></p>';
+  }
+  function ownerGo() {
+    var o = phoneOwner(); if (!o) { ownerOther(); return; }
+    var sel = $('leaderSelect');
+    if (![].some.call(sel.options, function (x) { return x.value === o || x.text === o; })) sel.insertAdjacentHTML('beforeend', '<option>' + esc(o) + '</option>');
+    sel.value = o; pinMode = 'enter'; $('pinInput').value = localStorage.getItem('rte_pin_' + o) || ''; $('pinInput2').value = '';
+    saveLeader();
+  }
+  function ownerOther() { ownerSkip = true; renderOwner(); }
 
   /* ---------- Manager login: owners, managers and office on any phone ---------- */
   /** google.script.run that also sends this phone's manager-login token (if any) as an extra last argument. */
@@ -2014,6 +2069,19 @@ if ('serviceWorker' in navigator) {
     closeSelf = function (d) { _cs(d); renderNav(); };
   })();
   setView('home');
+
+  (function () {
+    var _ss = showSetup, _ld = loadState;
+    showSetup = function () { _ss(); renderOwner(); };
+    loadState = function (s) {
+      _ld(s);
+      if (leader && localStorage.getItem('rte_pin_' + leader) && !(state && state.approver && !localStorage.getItem('rte_owner'))) {
+        if (!localStorage.getItem('rte_owner') || localStorage.getItem('rte_owner') === leader || ownerSkip) localStorage.setItem('rte_owner', leader);
+        ownerSkip = false;
+      }
+      renderOwner();
+    };
+  })();
 
   (function start() {
     var c = null;
