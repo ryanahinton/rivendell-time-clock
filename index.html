@@ -570,6 +570,14 @@ if ('serviceWorker' in navigator) {
   .cpTabs { display:flex; gap:4px; background:#EEF2F6; border-radius:12px; padding:3px; margin-top:8px; }
   .cpTabs button { flex:1; border:0; background:transparent; font:inherit; font-size:12.5px; font-weight:700; color:#4A5560; padding:7px 0; border-radius:9px; }
   .cpTabs button.on { background:#1F3A5F; color:#fff; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  body.member #tabbar { display:none !important; }
+  body.member { padding-bottom:24px; }
+  .mHero .mTop { display:flex; justify-content:space-between; align-items:flex-start; }
+  .mHi { margin-top:10px; font-size:15px; font-weight:700; color:var(--deep); }
+  .mOt { margin-top:4px; font-size:13px; color:#5B6670; }
+  .mCrew { font-size:12.5px; color:#7A8794; margin-top:1px; }
+  .mOut { text-align:center; font-size:13px; color:#7A8794; margin:6px 0 30px; }
+  .mOut a { color:var(--deep); font-weight:700; }
   .cpTableWrap { overflow-x:auto; margin-top:8px; }
   .cpTable { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
   .cpTable th { text-align:right; font-size:11px; color:#5B6670; font-weight:800; padding:4px 4px 6px; border-bottom:1px solid #E6ECF2; white-space:nowrap; }
@@ -611,7 +619,7 @@ if ('serviceWorker' in navigator) {
       <p id="pinHelp" class="muted"></p>
     </div>
     <button class="big in" onclick="saveLeader()">Continue</button>
-    <p class="muted">This phone remembers your name and PIN. To change it later, tap your name at the top, or <b>More › Switch crew leader</b>.</p>
+    <p class="muted" id="setupNote">This phone remembers your name and PIN. To change it later, tap your name at the top, or <b>More › Switch crew leader</b>.</p>
     <p class="installRow"><button class="installBtn" onclick="installApp()">📲 Install app</button></p>
   </div>
   <div id="mgrLoginCard" class="card hide"></div>
@@ -2048,6 +2056,7 @@ if ('serviceWorker' in navigator) {
     $('modeLead').className = setupMode === 'lead' ? 'on' : ''; $('modeSelf').className = setupMode === 'self' ? 'on' : '';
     $('setupLabel').textContent = setupMode === 'self' ? 'Your name' : (state && state.approver ? 'Crew leader or crew member (any name)' : 'Crew leader');
     $('mainView').classList.add('hide'); $('setup').classList.remove('hide'); $('leaderLabel').textContent = '';
+    memberMode();
     if (wasSetup && $('leaderSelect').options.length > 1) return;      // don't wipe a PIN being typed
     var pick = pendingName || leader;
     $('leaderSelect').innerHTML = '<option value="">Select your name…</option>' + state.roster.map(function (n) {
@@ -2114,6 +2123,8 @@ if ('serviceWorker' in navigator) {
     $('modeLead').className = m === 'lead' ? 'on' : ''; $('modeSelf').className = m === 'self' ? 'on' : '';
     $('setupTitle').textContent = m === 'self' ? 'Check your hours' : 'Who\'s running the crew?';
     $('setupLabel').textContent = m === 'self' ? 'Your name' : (state && state.approver ? 'Crew leader or crew member (any name)' : 'Crew leader');
+    $('setupNote').innerHTML = m === 'self' ? 'This phone remembers you, so next time it opens straight to your hours.' : 'This phone remembers your name and PIN. To change it later, tap your name at the top, or <b>More › Switch crew leader</b>.';
+    memberMode();
     pinPrep();
   }
   /** Read-only weekly hours for one person (their own PIN, or an owner PIN). */
@@ -2133,7 +2144,50 @@ if ('serviceWorker' in navigator) {
       })
       .myHours(withTok([name])[0], weekOf || '');
   }
+  /** Crew members (no crew leader on this phone) get a simple hours-only screen: no tab bar. */
+  function memberMode() {
+    var setupVis = $('setup') && !$('setup').classList.contains('hide');
+    var on = (selfShown && selfBack === 'setup') || (setupVis && setupMode === 'self' && !leader);
+    document.body.classList.toggle('member', !!on);
+  }
+  function memberLogout() { if (selfData && selfData.name) localStorage.removeItem('rte_pin_' + selfData.name); setupMode = 'self'; closeSelf(true); setMode('self'); }
+  function renderMember() {
+    var d = selfData, c = $('selfView');
+    var hh = function (v) { return (Math.round((v || 0) * 100) / 100).toFixed(2); };
+    var sf = Number(d.soFar) || 0, now = (Number(d.total) || 0) + sf, lim = 40;
+    var first = String(d.name || '').split(/\s+/)[0];
+    var head = '<div class="card mHero">' +
+      '<div class="mTop"><div><div class="hrEye">' + (d.isThisWeek ? 'This week' : 'Week of ' + esc(d.label.split(' – ')[0])) + '</div><div class="hrDates">' + esc(d.label) + '</div></div>' +
+        '<div class="wkArrows"><button ' + (d.prev ? 'onclick="openSelf(selfData.name,\'' + d.prev + '\')"' : 'disabled') + ' aria-label="Earlier week">‹</button>' +
+        '<button ' + (d.next ? 'onclick="openSelf(selfData.name,\'' + d.next + '\')"' : 'disabled') + ' aria-label="Later week">›</button></div></div>' +
+      '<div class="mHi">' + esc(first) + '\'s hours</div>' +
+      '<div class="hrBigRow"><div><span class="hrBig">' + hh(now) + '</span><span class="hrUnit">hrs</span></div>' +
+        (d.open ? '<div class="hrLive"><span class="livePill on"><i></i>On the clock</span></div>' : '') + '</div>' +
+      '<div class="mOt">' + (now >= lim ? '<b class="otc">' + hh(now - lim) + ' h overtime</b>' : hh(lim - now) + ' h until overtime (40)') + '</div></div>';
+    var worked = d.days.filter(function (x) { return x.rows.length; });
+    var days = worked.map(function (x) {
+      var live = x.rows.reduce(function (a, r) { return a + (Number(r.soFar) || 0); }, 0), dh = (Number(x.hours) || 0) + live;
+      var shifts = x.rows.map(function (r) {
+        return '<div class="shift">' + esc(r.inText) + ' – ' + (r.open ? '<b class="liveTxt">now</b>' : esc(r.outText)) +
+          (r.lunch ? ' · ' + r.lunch + ' min lunch' : '') + '</div><div class="mCrew">' + esc(r.leader) + '\'s crew</div>';
+      }).join('');
+      var jobs = (x.jobs || []).map(function (j) {
+        var nm = j.type === 'Dump' ? 'Dump run' : esc(j.name);
+        return '<div class="jr"><div class="jrl"><b>' + nm + '</b><small>' + esc(j.from) + ' – ' + (j.open ? 'now' : esc(j.to)) + '</small></div>' +
+          '<em>' + (j.open ? '<span class="liveTxt">now</span>' : hh(j.hours)) + '</em></div>';
+      }).join('');
+      var foot = x.otherHrs ? '<div class="jr"><div class="jrl"><b class="mutedB">Drive time &amp; other</b></div><em class="mutedB">' + hh(x.otherHrs) + '</em></div>' : '';
+      return '<div class="card dayCard"><div class="dh"><b>' + esc(x.label) + '</b><span class="dhrs">' + (dh ? hh(dh) + ' h' : '–') + (live ? ' <span class="liveTxt">so far</span>' : '') + '</span></div>' + shifts +
+        (jobs || foot ? '<div class="jobs">' + jobs + foot + '</div>' : '') + '</div>';
+    }).join('');
+    if (!worked.length) days = '<div class="card"><p class="muted" style="margin:0">No hours yet this week.</p></div>';
+    c.innerHTML = head + days +
+      '<p class="muted hrsFoot">Something look wrong? Tell your crew leader or the office.</p>' +
+      '<p class="mOut">' + esc(d.name) + ' · <a href="#" onclick="memberLogout();return false">Not you? Log out</a></p>';
+    c.classList.remove('hide'); memberMode();
+  }
   function renderSelf() {
+    if (selfBack === 'setup') { renderMember(); return; }
     var d = selfData, c = $('selfView'), T = d.totals || { job: 0, dump: 0, ind: 0, other: 0 };
     var hh = function (v) { return (Math.round((v || 0) * 100) / 100).toFixed(2); };
     var sf = Number(d.soFar) || 0, now = (Number(d.total) || 0) + sf, lim = 40;
@@ -2206,7 +2260,7 @@ if ('serviceWorker' in navigator) {
   }
 
   function closeSelf(done) {
-    selfShown = false; $('selfView').classList.add('hide'); $('selfView').innerHTML = '';
+    selfShown = false; $('selfView').classList.add('hide'); $('selfView').innerHTML = ''; document.body.classList.remove('member');
     if (done && selfBack === 'setup') localStorage.removeItem('rte_self');
     if (selfBack === 'main' && leader) { $('mainView').classList.remove('hide'); refresh(); }
     else { leader = ''; if (state) showSetup(); else refresh(); }
