@@ -2151,43 +2151,7 @@ if ('serviceWorker' in navigator) {
     document.body.classList.toggle('member', !!on);
   }
   function memberLogout() { if (selfData && selfData.name) localStorage.removeItem('rte_pin_' + selfData.name); setupMode = 'self'; closeSelf(true); setMode('self'); }
-  function renderMember() {
-    var d = selfData, c = $('selfView');
-    var hh = function (v) { return (Math.round((v || 0) * 100) / 100).toFixed(2); };
-    var sf = Number(d.soFar) || 0, now = (Number(d.total) || 0) + sf, lim = 40;
-    var first = String(d.name || '').split(/\s+/)[0];
-    var head = '<div class="card mHero">' +
-      '<div class="mTop"><div><div class="hrEye">' + (d.isThisWeek ? 'This week' : 'Week of ' + esc(d.label.split(' – ')[0])) + '</div><div class="hrDates">' + esc(d.label) + '</div></div>' +
-        '<div class="wkArrows"><button ' + (d.prev ? 'onclick="openSelf(selfData.name,\'' + d.prev + '\')"' : 'disabled') + ' aria-label="Earlier week">‹</button>' +
-        '<button ' + (d.next ? 'onclick="openSelf(selfData.name,\'' + d.next + '\')"' : 'disabled') + ' aria-label="Later week">›</button></div></div>' +
-      '<div class="mHi">' + esc(first) + '\'s hours</div>' +
-      '<div class="hrBigRow"><div><span class="hrBig">' + hh(now) + '</span><span class="hrUnit">hrs</span></div>' +
-        (d.open ? '<div class="hrLive"><span class="livePill on"><i></i>On the clock</span></div>' : '') + '</div>' +
-      '<div class="mOt">' + (now >= lim ? '<b class="otc">' + hh(now - lim) + ' h overtime</b>' : hh(lim - now) + ' h until overtime (40)') + '</div></div>';
-    var worked = d.days.filter(function (x) { return x.rows.length; });
-    var days = worked.map(function (x) {
-      var live = x.rows.reduce(function (a, r) { return a + (Number(r.soFar) || 0); }, 0), dh = (Number(x.hours) || 0) + live;
-      var shifts = x.rows.map(function (r) {
-        return '<div class="shift">' + esc(r.inText) + ' – ' + (r.open ? '<b class="liveTxt">now</b>' : esc(r.outText)) +
-          (r.lunch ? ' · ' + r.lunch + ' min lunch' : '') + '</div><div class="mCrew">' + esc(r.leader) + '\'s crew</div>';
-      }).join('');
-      var jobs = (x.jobs || []).map(function (j) {
-        var nm = j.type === 'Dump' ? 'Dump run' : esc(j.name);
-        return '<div class="jr"><div class="jrl"><b>' + nm + '</b><small>' + esc(j.from) + ' – ' + (j.open ? 'now' : esc(j.to)) + '</small></div>' +
-          '<em>' + (j.open ? '<span class="liveTxt">now</span>' : hh(j.hours)) + '</em></div>';
-      }).join('');
-      var foot = x.otherHrs ? '<div class="jr"><div class="jrl"><b class="mutedB">Drive time &amp; other</b></div><em class="mutedB">' + hh(x.otherHrs) + '</em></div>' : '';
-      return '<div class="card dayCard"><div class="dh"><b>' + esc(x.label) + '</b><span class="dhrs">' + (dh ? hh(dh) + ' h' : '–') + (live ? ' <span class="liveTxt">so far</span>' : '') + '</span></div>' + shifts +
-        (jobs || foot ? '<div class="jobs">' + jobs + foot + '</div>' : '') + '</div>';
-    }).join('');
-    if (!worked.length) days = '<div class="card"><p class="muted" style="margin:0">No hours yet this week.</p></div>';
-    c.innerHTML = head + days +
-      '<p class="muted hrsFoot">Something look wrong? Tell your crew leader or the office.</p>' +
-      '<p class="mOut">' + esc(d.name) + ' · <a href="#" onclick="memberLogout();return false">Not you? Log out</a></p>';
-    c.classList.remove('hide'); memberMode();
-  }
   function renderSelf() {
-    if (selfBack === 'setup') { renderMember(); return; }
     var d = selfData, c = $('selfView'), T = d.totals || { job: 0, dump: 0, ind: 0, other: 0 };
     var hh = function (v) { return (Math.round((v || 0) * 100) / 100).toFixed(2); };
     var sf = Number(d.soFar) || 0, now = (Number(d.total) || 0) + sf, lim = 40;
@@ -2255,8 +2219,8 @@ if ('serviceWorker' in navigator) {
     }).join('');
     c.innerHTML = head + chart + days +
       '<p class="muted hrsFoot">View only. Something wrong? Tell your crew leader or the office.<br>Hours are after lunch is taken out. Drive &amp; other is drive time and anything between jobs.</p>' +
-      (selfBack === 'setup' ? '<button class="big in" onclick="closeSelf(true)">Done</button>' : '');
-    c.classList.remove('hide'); renderGuides();
+      (selfBack === 'setup' ? '<p class="mOut">' + esc(d.name) + ' · <a href="#" onclick="memberLogout();return false">Not you? Log out</a></p>' : '');
+    c.classList.remove('hide'); renderGuides(); memberMode();
   }
 
   function closeSelf(done) {
