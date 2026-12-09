@@ -2370,7 +2370,7 @@ if ('serviceWorker' in navigator) {
     if (!d.leaders || !d.leaders.length) { box.innerHTML = head + '<p class="muted cpWait">' + esc(d.why || 'No production found for you on the ' + (d.year || '') + ' production sheet yet.') + '</p>'; return; }
     var dp = function (o, k) { return o && o.dept ? o.dept[k] : null; };
     var used = function (x) { return x && (x.net || x.hrs); };
-    if (!calcAll() || d.scope === 'self') {
+    if (d.scope ? d.scope === 'self' : !calcAll()) {
       var me = d.leaders[0], m = me.mtd, y = me.ytd;
       var rows = DEPTS.filter(function (t) { return used(dp(m, t[0])) || used(dp(y, t[0])); }).map(function (t) {
         var a = dp(m, t[0]), b = dp(y, t[0]);

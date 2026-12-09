@@ -1,6 +1,6 @@
 /* Keeps a copy of the app on the phone so it opens instantly, even with no signal.
    It shows the saved copy right away and quietly downloads any update for next time. */
-var CACHE = 'rte-clock-v28';
+var CACHE = 'rte-clock-v29';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
