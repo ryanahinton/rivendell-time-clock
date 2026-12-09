@@ -115,6 +115,9 @@ if ('serviceWorker' in navigator) {
   .two { display:flex; gap:10px; } .two > div { flex:1; }
   .editor { background:var(--bg); border-radius:10px; padding:10px; margin:8px 0 4px; }
   .muted { color:#6a7d82; font-size:14px; }
+  .installRow { text-align:center; margin:14px 0 4px; }
+  .installBtn { background:var(--deep,#1A2B40); color:#fff; border:0; border-radius:12px; padding:12px 22px; font-size:16px; font-weight:700; cursor:pointer; }
+  body.installed .installRow { display:none; }
   .totals { font-size:14px; color:#33474c; margin-top:8px; }
   .seg { display:flex; background:var(--light); border-radius:10px; padding:3px; margin-bottom:6px; }
   .seg button { flex:1; padding:9px; background:none; color:var(--deep); font-weight:600; }
@@ -181,7 +184,7 @@ if ('serviceWorker' in navigator) {
     </div>
     <button class="big in" onclick="saveLeader()">Continue</button>
     <p class="muted">This phone remembers your name and PIN. To change it later, tap <b>Switch leader</b> next to your name at the top of the screen.</p>
-    <p class="muted"><a href="#" onclick="showHomeHelp();return false">📲 Put this app on your home screen</a></p>
+    <p class="installRow"><button class="installBtn" onclick="installApp()">📲 Install app</button></p>
   </div>
   <div id="mgrLoginCard" class="card hide"></div>
   <div id="homeHelp" class="card hide"></div>
@@ -234,7 +237,7 @@ if ('serviceWorker' in navigator) {
     <div class="card" id="driveCard"></div>
 
     <div style="text-align:center;margin-bottom:24px"><button class="small" onclick="refresh()">Refresh</button>
-      <p class="muted"><a href="#" onclick="openSelf(leader);return false">🕒 My own hours</a> · <a href="#" onclick="showHomeHelp();return false">📲 Put this app on your home screen</a></p></div>
+      <p class="muted"><a href="#" onclick="openSelf(leader);return false">🕒 My own hours</a></p><p class="installRow"><button class="installBtn" onclick="installApp()">📲 Install app</button></p></div>
   </div>
 
   <!-- Manager view (approvers only) -->
@@ -1509,10 +1512,36 @@ if ('serviceWorker' in navigator) {
     setTimeout(function () { localStorage.removeItem('rte_mgr'); if (document.body.classList.contains('mgr')) closeMgr(); else { toast('Logged out of manager'); if (leader) refresh(); else call('getState', ['', viewDay]); } }, 300);
   }
 
-  function showHomeHelp() {
+  /* ---------- Install button: Android/desktop Chrome show the real install prompt; iPhone gets the 2-step Safari tip ---------- */
+  var installEvt = null;
+  function isInstalled() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function markInstalled() { document.body.classList.add('installed'); var c = $('homeHelp'); if (c) c.classList.add('hide'); }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
+  window.addEventListener('appinstalled', function () { installEvt = null; markInstalled(); toast('App installed — open it from your home screen'); });
+  document.addEventListener('DOMContentLoaded', function () { if (isInstalled()) markInstalled(); });
+  function installApp() {
+    if (installEvt) {
+      var e = installEvt; installEvt = null;
+      e.prompt();
+      (e.userChoice || Promise.resolve({})).then(function (r) { if (r && r.outcome === 'accepted') markInstalled(); }).catch(function () {});
+      return;
+    }
+    showHomeHelp(true);
+  }
+
+  function showHomeHelp(fromBtn) {
     var c = $('homeHelp');
     if (!c.classList.contains('hide')) { c.classList.add('hide'); return; }
-    c.innerHTML = '<h2>Put the app on your home screen</h2>' +
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) {
+      var safari = !/crios|fxios|edgios|gsa\//i.test(navigator.userAgent);
+      c.innerHTML = '<h2>Install on iPhone</h2>' + (safari ? '' : '<p><b>First open this page in Safari</b> — iPhones only install apps from Safari.</p>') +
+        '<ol class="steps"><li>Tap the <b>Share</b> button <span style="font-size:20px">⬆︎</span> at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>' +
+        '<p class="muted">Apple doesn\'t let websites install themselves, so this one step is done from the Share menu.</p>' +
+        '<button class="small" onclick="showHomeHelp()">Close</button>';
+      c.classList.remove('hide'); c.scrollIntoView({ behavior: 'smooth' }); return;
+    }
+    c.innerHTML = '<h2>Install the app</h2>' +
       '<div class="name">Android (Chrome)</div><ol class="steps"><li>Open the app link in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu (top right).</li>' +
       '<li>Tap <b>Add to Home screen</b> (or <b>Install app</b>).</li><li>Name it <b>Rivendell Clock</b> and tap <b>Add</b>.</li></ol>' +
       '<div class="name">iPhone (Safari)</div><ol class="steps"><li>Open the app link in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li>' +
