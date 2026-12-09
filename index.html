@@ -561,7 +561,7 @@ if ('serviceWorker' in navigator) {
   .cpDept { width:100%; border-collapse:collapse; margin-top:10px; font-variant-numeric:tabular-nums; }
   .cpDept thead th { text-align:right; font-size:11px; font-weight:800; color:#5B6670; text-transform:uppercase; letter-spacing:.04em; padding:2px 4px 6px; }
   .cpDept tr.dh th { text-align:left; font-size:13.5px; font-weight:800; color:var(--deep); padding:10px 4px 4px; border-top:1px solid #EEF2F6; }
-  .cpDept tr.dh th small { font-size:10.5px; font-weight:600; color:#7A8794; margin-left:4px; }
+  .cpDept tr.dh th small { font-size:9.5px; font-weight:600; color:#7A8794; margin-left:4px; }
   .cpDept td { text-align:right; padding:3px 4px; font-size:14px; font-weight:700; color:var(--deep); }
   .cpDept td.k { text-align:left; font-size:12px; font-weight:600; color:#5B6670; padding-left:18px; }
   .cpDept td.r { color:#1E7A47; }
@@ -2366,7 +2366,7 @@ if ('serviceWorker' in navigator) {
     var money = function (v) { return v == null ? '–' : '$' + Math.round(v).toLocaleString(); };
     var kmoney = function (v) { return v == null ? '–' : Math.abs(v) >= 10000 ? '$' + (v / 1000).toFixed(Math.abs(v) >= 100000 ? 0 : 1) + 'k' : '$' + Math.round(v).toLocaleString(); };
     var rate = function (v) { return v == null ? '–' : '$' + Number(v).toFixed(2); };
-    var DEPTS = [['gtc', 'GTC', 'includes loader/lift hrs'], ['phc', 'PHC', '']];
+    var DEPTS = [['gtc', 'GTC', 'includes stumps'], ['phc', 'PHC', '']];
     var head = '<div class="cpHead"><span>Production · month &amp; year to date</span><em>' + (loading ? 'updating…' : failed ? 'offline' : d && d.asOf ? 'as of ' + esc(d.asOf) : '') + '</em></div>';
     if (!d) { box.innerHTML = head + '<p class="muted cpWait">' + (failed ? 'Couldn\'t reach the production sheet.' : 'Loading from the production sheet…') + '</p>'; return; }
     if (!d.leaders || !d.leaders.length) { box.innerHTML = head + '<p class="muted cpWait">' + esc(d.why || 'No production found for you on the ' + (d.year || '') + ' production sheet yet.') + '</p>'; return; }
@@ -2393,8 +2393,8 @@ if ('serviceWorker' in navigator) {
       .sort(function (a, b) { return (((pick(b.mtd) || {}).net) || 0) - (((pick(a.mtd) || {}).net) || 0); });
     var cell = function (o) { var x = pick(o); if (!x || !(x.net || x.rpmh != null)) return '<td>–</td><td>–</td>'; return '<td>' + kmoney(x.net) + '</td><td>' + rate(x.rpmh) + (x.p ? '<sup>P</sup>' : '') + '</td>'; };
     var tabs = '<div class="cpTabs">' + [['all', 'All']].concat(DEPTS).map(function (t) { return '<button class="' + (prodDept === t[0] ? 'on' : '') + '" onclick="prodPick(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
-    var note = prodDept === 'all' ? 'Net production, all departments. RPMH = GTC incl. loader/lift hours (<sup>P</sup> = PHC rate for PHC-only leads).' :
-      prodDept === 'gtc' ? 'GTC net production · RPMH includes loader/lift hours (same as the production sheet).' : prodDept === 'phc' ? 'PHC net production · RPMH on PHC hours.' : 'Stump net production (already part of GTC) · RPMH on stump hours.';
+    var note = prodDept === 'all' ? 'Net production, all departments. RPMH = GTC incl. stumps &amp; loader/lift hours (<sup>P</sup> = PHC rate for PHC-only leads).' :
+      prodDept === 'gtc' ? 'GTC net production including stumps · RPMH includes loader/lift hours (same as the production sheet).' : prodDept === 'phc' ? 'PHC net production · RPMH on PHC hours.' : 'Stump net production (already part of GTC) · RPMH on stump hours.';
     box.innerHTML = head + tabs + '<div class="cpTableWrap"><table class="cpTable"><thead><tr><th>Crew lead</th><th>' + esc((d.month || '').slice(0, 3)) + ' $</th><th>RPMH</th><th>' + esc(d.year || '') + ' $</th><th>RPMH</th></tr></thead><tbody>' +
       (list.length ? list.map(function (l) { return '<tr' + (l.matched ? '' : ' class="unm"') + '><td>' + esc(l.matched ? short(l.name) : l.name) + '</td>' + cell(l.mtd) + cell(l.ytd) + '</tr>'; }).join('') : '<tr><td colspan="5" class="muted">No ' + esc(prodDept.toUpperCase()) + ' production yet this year.</td></tr>') + '</tbody></table></div>' +
       '<p class="cpNote">' + note + (d.unmatched && d.unmatched.length ? ' Not matched to the app yet: ' + d.unmatched.map(esc).join(', ') + ' (add them on App Settings L12:M).' : '') + '</p>';
