@@ -278,6 +278,7 @@ if ('serviceWorker' in navigator) {
   var stopType = 'Job', stopCrewSel = null, locDenied = false;
   var viewDay = null;                       // null = today; 'yyyy-mm-dd' = a past day (managers/office only)
   var queue = JSON.parse(localStorage.getItem('rte_queue') || '[]'), flushing = false;
+  queue.forEach(function (q) { delete q.locWait; });
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function $(id) { return document.getElementById(id); }
@@ -362,6 +363,8 @@ if ('serviceWorker' in navigator) {
     leader = ''; pendingName = ''; crew = []; selected = {}; stopCrewSel = null; editing = editingStop = null; viewDay = null;
     setupMode = 'lead'; if ($('leaderSelect')) $('leaderSelect').innerHTML = '';
     window.scrollTo(0, 0);
+    var hs = offlineState('');
+    if (hs) { loadState(hs); try { renderGuides(); } catch (e) {} if (navigator.onLine !== false) quietRefresh(); return; }
     call('getState', ['', null]);
   }
   function closeMgr() { document.body.classList.remove('mgr'); mgrEditing = null; mgrAdding = false; pay = null; refresh(); }
@@ -603,6 +606,7 @@ if ('serviceWorker' in navigator) {
     if (flushing || !queue.length) return;
     flushing = true; syncSeq++;                    // a background refresh started before this save would be out of date
     var q = queue[0];
+    if (q.locWait) return;                         // still getting this punch's location: it sends as soon as that's in
     if (!q.live) sentHeld = true;
     if (q.fn === '__pin') { flushPin(q); return; }
     var runner = GSR()
@@ -733,22 +737,20 @@ if ('serviceWorker' in navigator) {
   function punch(fn, args, okMsg) {
     if (!state || !state.isToday) { toast('Go back to today to punch.', true); return; }
     var tapped = Date.now();                       // the punch time is when they tapped, not when it reaches the server
-    busy(true, 'Getting location…');
-    getLoc().then(function (loc) {
-      loc = loc || {};
-      loc.at = tapped;
-      loc.qid = tapped.toString(36) + Math.random().toString(36).slice(2, 8);
-      if (loc.lat == null) okMsg = (okMsg ? okMsg + ' - ' : '') + 'no location, flagged for review';
-      var full = args.concat([loc]);
-      busy(false);
-      if (navigator.onLine === false || queue.some(function (q) { return !q.live; })) { enqueue(fn, full, okMsg); flushQueue(); return; }
-      // Instant: show it on screen now and save in the background, in order. If the server says no, the screen reloads and says why.
-      queue.push({ fn: fn, args: full, label: okMsg, ts: Date.now(), live: true });
-      saveQueue(); optimistic(fn, full);
-      if (okMsg) done(okMsg, punchWho(fn, full));
-      flushQueue();
+    var loc = { at: tapped, qid: tapped.toString(36) + Math.random().toString(36).slice(2, 8) };
+    var full = args.concat([loc]);
+    var live = navigator.onLine !== false && !queue.some(function (q) { return !q.live; });
+    // Instant: on screen and confirmed right away. The location is added in the background, then it saves, in order.
+    var item = { fn: fn, args: full, label: okMsg, ts: Date.now(), live: live, locWait: true };
+    queue.push(item); saveQueue(); optimistic(fn, full);
+    if (okMsg) done(okMsg, punchWho(fn, full) + (live ? '' : (punchWho(fn, full) ? ' · ' : '') + 'saved on the phone, sends when there\'s signal'));
+    renderQueue();
+    getLoc().then(function (g) {
+      if (g) { loc.lat = g.lat; loc.lng = g.lng; loc.acc = g.acc; }
+      delete item.locWait; saveQueue(); flushQueue();
     });
   }
+
 
   function crewKey() { return 'rte_crew_' + (state ? state.today : '') + '_' + leader; }
   function removedKey() { return 'rte_removed_' + (state ? state.today : '') + '_' + leader; }
@@ -827,6 +829,15 @@ if ('serviceWorker' in navigator) {
     loadState(s); try { renderGuides(); } catch (e) {} offlineMode(true); return true;
   }
   /** Sign in with no signal: the PIN is checked against this phone, or by the server once service is back. */
+  /** This phone already knows the PIN: open the crew screen now from what's saved, and freshen it in the background. */
+  function fastLeader(v, pin) {
+    var s = offlineState(v); if (!s) return false;
+    if (pinMode !== 'manager') localStorage.setItem('rte_pin_' + v, pin);
+    pendingName = ''; leader = v; localStorage.setItem('rte_leader', v); crew = []; selected = {}; stopCrewSel = null;
+    s.offline = false; loadState(s); try { renderGuides(); } catch (e) {}
+    if (queue.length) flushQueue(); else if (navigator.onLine !== false) quietRefresh(); else offlineMode(true);
+    return true;
+  }
   function offlineSignIn(v, pin) {
     if (setupMode === 'self') { toast('Checking your hours needs signal. Try again when you have service.', true); return; }
     if (pinMode !== 'manager') {
@@ -1498,10 +1509,12 @@ if ('serviceWorker' in navigator) {
     var v = $('leaderSelect').value;
     $('pinInput').value = ''; $('pinInput2').value = '';
     if (!v) { $('pinBox').classList.add('hide'); pinMode = ''; return; }
-    pinMode = state && state.approver ? 'manager' : 'enter'; showPinBox();
+    pinMode = state && state.approver ? 'manager' : (localStorage.getItem('rte_ps_' + v) || 'enter'); showPinBox();
     GSR().withSuccessHandler(function (r) {
-      if ($('leaderSelect').value !== v) return;
-      pinMode = r.manager ? 'manager' : r.hasPin ? 'enter' : 'create'; showPinBox();
+      var m = r.manager ? 'manager' : r.hasPin ? 'enter' : 'create';
+      if (!r.manager) try { localStorage.setItem('rte_ps_' + v, m); } catch (e) {}
+      if ($('leaderSelect').value !== v || m === pinMode) return;
+      pinMode = m; showPinBox();
     }).withFailureHandler(function () {}).pinStatus(v);
   }
   function showPinBox() {
@@ -1522,24 +1535,26 @@ if ('serviceWorker' in navigator) {
     else if (!/^\d{4}$/.test(pin)) { toast('Enter your 4-number PIN.', true); return; }
     var create = pinMode === 'create';
     if (create && $('pinInput2').value.trim() !== pin) { toast('The two PINs don\'t match. Try again.', true); return; }
+    if (setupMode !== 'self' && (pinMode === 'manager' || localStorage.getItem('rte_pin_' + v) === pin) && fastLeader(v, pin)) return;
     if (navigator.onLine === false) { offlineSignIn(v, pin); return; }
     busy(true, 'Checking PIN…');
     var runner = GSR()
-      .withSuccessHandler(function () {
+      .withSuccessHandler(function (st) {
         busy(false);
-        localStorage.setItem('rte_pin_' + v, pin); pendingName = '';
+        localStorage.setItem('rte_pin_' + v, pin); try { localStorage.setItem('rte_ps_' + v, 'enter'); } catch (e) {} pendingName = '';
         if (setupMode === 'self') { localStorage.setItem('rte_self', v); openSelf(v); return; }
         leader = v; localStorage.setItem('rte_leader', v); crew = []; selected = {}; stopCrewSel = null;
-        if (queue.length) flushQueue(); else refresh();
+        if (queue.length) flushQueue(); else if (st && st.roster) load(st); else refresh();
       })
       .withFailureHandler(function (e) {
         busy(false); $('pinInput').value = ''; $('pinInput2').value = '';
         var m = (e && e.message) || String(e);
         if (isNetErr(e)) { $('pinInput').value = pin; offlineSignIn(v, pin); return; }
-        if (/doesn't have a PIN yet/.test(m)) { pinMode = 'create'; showPinBox(); }
-        toast(m, true);
+        if (/doesn't have a PIN yet/.test(m)) { pinMode = 'create'; try { localStorage.removeItem('rte_ps_' + v); } catch (x) {} showPinBox(); }
+        toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : m, true);
       });
-    if (create) runner.setPin(v, pin); else runner.checkPin(v, pin);
+    if (setupMode === 'self') { if (create) runner.setPin(v, pin); else runner.checkPin(v, pin); }
+    else runner.signIn(v, pin, create);
   }
   /* ---------- Who's using the app: crew leader, or someone checking their own hours ---------- */
   var setupMode = 'lead', selfShown = false, selfData = null, selfBack = '';
