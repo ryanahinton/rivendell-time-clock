@@ -1929,6 +1929,13 @@ if ('serviceWorker' in navigator) {
     var mgrRole = !!state.approver, inMgr = document.body.classList.contains('mgr');
     $('tHours').classList.toggle('hide', mgrRole); $('tYard').classList.toggle('hide', mgrRole);
     $('tMgr').classList.toggle('hide', !mgrRole); $('tFlags').classList.toggle('hide', !mgrRole);
+    var homeKind = mgrRole ? 'home' : 'jobs';      // crew leaders: this tab is their job log, so it's called Jobs
+    if ($('tHome').getAttribute('data-kind') !== homeKind) {
+      $('tHome').setAttribute('data-kind', homeKind);
+      $('tHome').innerHTML = homeKind === 'jobs'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Jobs'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home';
+    }
     var act = inMgr ? 'tMgr' : selfShown ? 'tHours' : view === 'flags' ? 'tFlags' : view === 'clock' ? 'tClock' : 'tHome';
     document.body.classList.toggle('compactHdr', act !== 'tHome');
     ['tHome', 'tHours', 'tMgr', 'tClock', 'tFlags', 'tYard', 'tMore'].forEach(function (id) { $(id).classList.toggle('on', id === act); if (id === act) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); });
