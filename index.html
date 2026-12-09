@@ -547,6 +547,26 @@ if ('serviceWorker' in navigator) {
   .cOpt { font-size:12.5px; color:#5B6670; background:#F2F5F9; border-radius:10px; padding:8px 10px; margin-top:10px; }
 
   .chCov { font-size:12px; font-weight:600; color:#C9D8E8; margin-bottom:4px; }
+
+  .cProd { margin-top:12px; background:#fff; border:1px solid #E3EAF2; border-radius:18px; padding:12px 14px; }
+  .cpHead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px; font-weight:800; color:var(--deep); }
+  .cpHead em { font-style:normal; font-size:11.5px; font-weight:600; color:#7A8794; }
+  .cpWait { margin:8px 0 2px; font-size:13px; }
+  .cpGrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+  .cpCol { background:#F6F8FB; border-radius:14px; padding:10px 12px; }
+  .cpLbl { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#5B6670; }
+  .cpBig { font-size:22px; font-weight:800; color:var(--deep); margin:2px 0 6px; font-variant-numeric:tabular-nums; }
+  .cpRow { display:flex; justify-content:space-between; gap:6px; font-size:12.5px; color:#4A5560; padding:2px 0; } .cpRow b { color:#1E7A47; }
+  .cpRow.sub { color:#7A8794; font-size:11.5px; border-top:1px solid #E6ECF2; margin-top:4px; padding-top:5px; }
+  .cpTableWrap { overflow-x:auto; margin-top:8px; }
+  .cpTable { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  .cpTable th { text-align:right; font-size:11px; color:#5B6670; font-weight:800; padding:4px 4px 6px; border-bottom:1px solid #E6ECF2; white-space:nowrap; }
+  .cpTable th:first-child, .cpTable td:first-child { text-align:left; }
+  .cpTable td { text-align:right; padding:7px 4px; border-bottom:1px solid #F0F3F7; white-space:nowrap; color:var(--deep); }
+  .cpTable td:first-child { font-weight:700; max-width:120px; overflow:hidden; text-overflow:ellipsis; }
+  .cpTable sup { font-size:9px; color:#7A8794; margin-left:1px; }
+  .cpTable tr.unm td:first-child { color:#9A6400; }
+  .cpNote { font-size:11.5px; color:#7A8794; margin:8px 0 0; }
 </style>
 </head>
 <body>
@@ -2300,6 +2320,7 @@ if ('serviceWorker' in navigator) {
       '<div class="calcHero"><div class="chEye">' + (state && state.isToday ? 'Today' : esc(state ? state.dayLabel : '')) + (calcAll() ? ' · all crews' : leader ? ' · ' + esc(leader) + '\'s crew' : '') + '</div>' +
         '<div class="chBig"><span id="cRate">$0</span><small>per man-hour</small></div>' +
         '<div class="chRow"><span><b id="cTot">$0</b> job total</span><span><b id="cHrs">0.00</b> man-hrs</span></div><div class="chGoal" id="cGoalTxt"></div></div>' +
+      '<div id="cProd" class="cProd"></div>' +
       '<div class="cOpt">Optional. Use it whenever it\'s handy; nothing here is required.</div>' +
       '<div class="cSec">Jobs <small>man-hours are filled in' + (calcAll() ? ' for every crew' : '') + '; type the $ for any jobs you want to check</small></div>' +
       '<div id="cRows">' + (jobsHtml + extraHtml || '<p class="muted">No jobs logged ' + (state && state.isToday ? 'yet today' : 'this day') + '. Add one below.</p>') + '</div>' +
@@ -2313,6 +2334,45 @@ if ('serviceWorker' in navigator) {
       '<div class="cPlan" id="cPlan"></div>' +
       '<p class="cFoot">Numbers you type stay on this phone only. Man-hours include each job\'s drive and dump time, same as the job totals on the sheet.</p>';
     calcUpd();
+    loadProd();
+  }
+  /* Month-to-date / year-to-date from the production sheet: loads on its own after the calculator is open */
+  function prodKey() { return 'rte_prod_' + (calcAll() ? 'all' : leader); }
+  function loadProd() {
+    var box = $('cProd'); if (!box) return;
+    var cached = null; try { cached = JSON.parse(localStorage.getItem(prodKey()) || 'null'); } catch (e) {}
+    renderProd(cached, true);
+    GSR().withSuccessHandler(function (d) { try { localStorage.setItem(prodKey(), JSON.stringify(d)); } catch (e) {} if ($('cProd')) renderProd(d, false); })
+      .withFailureHandler(function () { if ($('cProd')) renderProd(cached, false, true); })
+      .productionStats(calcAll() ? (leader ? withTok([leader])[0] : '') : withTok([leader])[0]);
+  }
+  function renderProd(d, loading, failed) {
+    var box = $('cProd'); if (!box) return;
+    var money = function (v) { return v == null ? '–' : '$' + Math.round(v).toLocaleString(); };
+    var rate = function (v) { return v == null ? '–' : '$' + v.toFixed(2); };
+    var head = '<div class="cpHead"><span>Production · month &amp; year to date</span><em>' + (loading ? 'updating…' : failed ? 'offline' : d && d.asOf ? 'as of ' + esc(d.asOf) : '') + '</em></div>';
+    if (!d) { box.innerHTML = head + '<p class="muted cpWait">' + (failed ? 'Couldn\'t reach the production sheet.' : 'Loading from the production sheet…') + '</p>'; return; }
+    if (!d.leaders || !d.leaders.length) { box.innerHTML = head + '<p class="muted cpWait">' + esc(d.why || 'No production found for you on the ' + (d.year || '') + ' production sheet yet.') + '</p>'; return; }
+    var block = function (label, o) {
+      if (!o) return '<div class="cpCol"><div class="cpLbl">' + label + '</div><div class="cpBig">–</div></div>';
+      return '<div class="cpCol"><div class="cpLbl">' + label + '</div><div class="cpBig">' + money(o.net) + '</div>' +
+        (o.gtcHrs ? '<div class="cpRow"><span>GTC RPMH w/ loader</span><b>' + rate(o.gtcRpmh) + '</b></div>' : '') +
+        (o.phcHrs ? '<div class="cpRow"><span>PHC RPMH</span><b>' + rate(o.phcRpmh) + '</b></div>' : '') +
+        '<div class="cpRow sub"><span>' + o.jobs + ' job' + (o.jobs === 1 ? '' : 's') + '</span><span>' + (o.gtcHrs + o.phcHrs).toFixed(1) + ' hrs</span></div></div>';
+    };
+    if (!calcAll()) {
+      var me = d.leaders[0];
+      box.innerHTML = head + '<div class="cpGrid">' + block(esc(d.month || 'Month'), me.mtd) + block(esc(d.year || 'Year'), me.ytd) + '</div>';
+      return;
+    }
+    var list = d.leaders.slice().sort(function (a, b) { return ((b.mtd && b.mtd.net) || 0) - ((a.mtd && a.mtd.net) || 0); });
+    var kmoney = function (v) { return v == null ? '–' : Math.abs(v) >= 10000 ? '$' + (v / 1000).toFixed(v >= 100000 ? 0 : 1) + 'k' : '$' + Math.round(v).toLocaleString(); };
+    var short = function (n) { var w = String(n).split(/\s+/); return w.length > 1 ? w[0] + ' ' + w[w.length - 1].charAt(0) + '.' : n; };
+    var cell = function (o) { if (!o) return '<td>–</td><td>–</td>'; var r = o.gtcHrs ? o.gtcRpmh : o.phcRpmh; return '<td>' + kmoney(o.net) + '</td><td>' + (r == null ? '–' : '$' + Math.round(r)) + (o.phcHrs && !o.gtcHrs ? '<sup>P</sup>' : '') + '</td>'; };
+    box.innerHTML = head + '<div class="cpTableWrap"><table class="cpTable"><thead><tr><th>Crew lead</th><th>' + esc((d.month || '').slice(0, 3)) + ' $</th><th>RPMH</th><th>' + esc(d.year || '') + ' $</th><th>RPMH</th></tr></thead><tbody>' +
+      list.map(function (l) { return '<tr' + (l.matched ? '' : ' class="unm"') + '><td>' + esc(short(l.name)) + '</td>' + cell(l.mtd) + cell(l.ytd) + '</tr>'; }).join('') + '</tbody></table></div>' +
+      '<p class="cpNote">Net production (no sub/markup). RPMH = GTC with loader hours (<sup>P</sup> = PHC rate for PHC-only leads).' +
+      (d.unmatched && d.unmatched.length ? ' Not matched to the app yet: ' + d.unmatched.map(esc).join(', ') + ' (add them on App Settings L12:M).' : '') + '</p>';
   }
   function closeCalc() { var m = $('moreSheet'); m.classList.remove('calcOpen'); m.querySelector('.shHead b').textContent = 'More'; renderMore(); }
   function calcAddExtra() {
