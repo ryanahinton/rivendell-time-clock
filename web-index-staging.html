@@ -2169,7 +2169,7 @@
     var money = function (v) { return v == null ? '–' : '$' + Math.round(v).toLocaleString(); };
     var kmoney = function (v) { return v == null ? '–' : Math.abs(v) >= 10000 ? '$' + (v / 1000).toFixed(Math.abs(v) >= 100000 ? 0 : 1) + 'k' : '$' + Math.round(v).toLocaleString(); };
     var rate = function (v) { return v == null ? '–' : '$' + Number(v).toFixed(2); };
-    var DEPTS = [['gtc', 'GTC', 'includes stumps + loader/lift hrs'], ['phc', 'PHC', ''], ['stump', 'Stumps', 'part of GTC']];
+    var DEPTS = [['gtc', 'GTC', 'includes stumps + loader/lift hrs'], ['phc', 'PHC', '']];
     var head = '<div class="cpHead"><span>Production · month &amp; year to date</span><em>' + (loading ? 'updating…' : failed ? 'offline' : d && d.asOf ? 'as of ' + esc(d.asOf) : '') + '</em></div>';
     if (!d) { box.innerHTML = head + '<p class="muted cpWait">' + (failed ? 'Couldn\'t reach the production sheet.' : 'Loading from the production sheet…') + '</p>'; return; }
     if (!d.leaders || !d.leaders.length) { box.innerHTML = head + '<p class="muted cpWait">' + esc(d.why || 'No production found for you on the ' + (d.year || '') + ' production sheet yet.') + '</p>'; return; }
