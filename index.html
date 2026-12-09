@@ -41,7 +41,18 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbyX_i9XTI6MV6dsztEdFrVGtj
   window.google = { script: { run: runner(null, null), host: {} } };
 })();
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  window.addEventListener('load', function () {
+    var hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      // Check for a new version each time the app comes back to the screen.
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+    }).catch(function () {});
+    // A new version took over: reload once to show it (waits until any unsent punches have gone).
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadSW || window.__swReloaded) return; window.__swReloaded = true;
+      (function go() { try { if (typeof queue !== 'undefined' && queue.length) return setTimeout(go, 2000); } catch (e) {} location.reload(); })();
+    });
+  });
 }
 </script>
 <style>
