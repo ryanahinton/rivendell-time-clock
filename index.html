@@ -355,6 +355,16 @@ if ('serviceWorker' in navigator) {
     font-size:13px; font-weight:700; letter-spacing:0; text-transform:none; }
   .row.punch:has(#selAll) { display:none !important; }
   body.past #crewList .rlines { padding-left:0; }
+
+  /* Status dots next to names */
+  .sdot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; vertical-align:2px; flex:none; background:#fff; box-shadow:inset 0 0 0 1.5px #AEB9C5; }
+  .sdot.sd-on { background:#2E8B57; box-shadow:0 0 0 3px rgba(46,139,87,.18); }
+  .sdot.sd-lunch { background:#D99A00; box-shadow:0 0 0 3px rgba(217,154,0,.18); }
+  .sdot.sd-out { background:#98A4B0; box-shadow:none; }
+  .sdot.sd-other { background:#6C8EBF; box-shadow:0 0 0 3px rgba(108,142,191,.2); }
+  #crewList .leadRow .sdot.sd-none { background:transparent; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55); }
+  #crewList .leadRow .sdot.sd-out { background:#B8C4D2; }
+  #pickerList .pickRow .status.st-on { color:#1E7A47; font-weight:600; } #pickerList .pickRow .status.st-lunch { color:#9A6400; font-weight:600; }
 </style>
 </head>
 <body>
@@ -1212,7 +1222,7 @@ if ('serviceWorker' in navigator) {
               '<label class="rhead">' +
                 '<input type="checkbox" class="punch ck" ' + (selected[name] ? 'checked' : '') + ' onchange="toggleSel(' + ci + ', this.checked)" aria-label="Select ' + esc(name) + '">' +
                 '<span class="who">' + (isLead ? '<span class="leadTag">Crew leader</span>' : '') +
-                  '<span class="name">' + esc(name) + '</span>' +
+                  '<span class="name"><i class="sdot sd-' + stKey + '" title="' + stTxt + '"></i>' + esc(name) + '</span>' +
                   '<span class="meta">' + (state.isToday ? '<span class="stp ' + stKey + '">' + stTxt + '</span>' : '') + wk + '</span>' +
                 '</span>' +
               '</label>' +
@@ -1615,9 +1625,13 @@ if ('serviceWorker' in navigator) {
     if (p.classList.contains('hide')) {
       var opts = state.roster.filter(function (n) { return crew.indexOf(n) === -1; });
       $('pickerList').innerHTML = opts.length ? opts.map(function (n) {
-        var other = state.entries.filter(function (e) { return e.employee === n && e.open; })[0];
-        return '<div class="row"><input type="checkbox" class="pick" value="' + esc(n) + '" onchange="pickOne(this)"><div class="who"><div class="name">' + esc(n) + '</div>' +
-               (other ? '<div class="status">On ' + esc(other.leader) + '\'s crew now</div>' : '') + '</div></div>';
+        var es = state.entries.filter(function (e) { return e.employee === n; });
+        var other = es.filter(function (e) { return e.open; })[0];
+        var k = other ? (other.onLunch ? 'lunch' : 'on') : es.length ? 'out' : 'none';
+        var txt = other ? (other.onLunch ? 'At lunch' : 'On the clock') + ' · ' + esc(other.leader === leader ? 'your crew' : other.leader + '\'s crew')
+                : es.length ? 'Clocked out today' : '';
+        return '<div class="row pickRow"><input type="checkbox" class="pick" value="' + esc(n) + '" onchange="pickOne(this)"><div class="who"><div class="name"><i class="sdot sd-' + k + '"></i>' + esc(n) + '</div>' +
+               (txt ? '<div class="status st-' + k + '">' + txt + '</div>' : '') + '</div></div>';
       }).join('') : '<p class="muted">Everyone on the roster is already on your crew.</p>';
       p.classList.remove('hide');
     } else p.classList.add('hide');
