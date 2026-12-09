@@ -2173,7 +2173,7 @@
     var short = function (n) { var w = String(n).split(/\s+/); return w.length > 1 ? w[0] + ' ' + w[w.length - 1].charAt(0) + '.' : n; };
     var cell = function (o) { if (!o) return '<td>–</td><td>–</td>'; var r = o.gtcHrs ? o.gtcRpmh : o.phcRpmh; return '<td>' + kmoney(o.net) + '</td><td>' + (r == null ? '–' : '$' + Math.round(r)) + (o.phcHrs && !o.gtcHrs ? '<sup>P</sup>' : '') + '</td>'; };
     box.innerHTML = head + '<div class="cpTableWrap"><table class="cpTable"><thead><tr><th>Crew lead</th><th>' + esc((d.month || '').slice(0, 3)) + ' $</th><th>RPMH</th><th>' + esc(d.year || '') + ' $</th><th>RPMH</th></tr></thead><tbody>' +
-      list.map(function (l) { return '<tr' + (l.matched ? '' : ' class="unm"') + '><td>' + esc(short(l.name)) + '</td>' + cell(l.mtd) + cell(l.ytd) + '</tr>'; }).join('') + '</tbody></table></div>' +
+      list.map(function (l) { return '<tr' + (l.matched ? '' : ' class="unm"') + '><td>' + esc(l.matched ? short(l.name) : l.name) + '</td>' + cell(l.mtd) + cell(l.ytd) + '</tr>'; }).join('') + '</tbody></table></div>' +
       '<p class="cpNote">Net production (no sub/markup). RPMH = GTC with loader hours (<sup>P</sup> = PHC rate for PHC-only leads).' +
       (d.unmatched && d.unmatched.length ? ' Not matched to the app yet: ' + d.unmatched.map(esc).join(', ') + ' (add them on App Settings L12:M).' : '') + '</p>';
   }
