@@ -173,13 +173,93 @@ if ('serviceWorker' in navigator) {
     background:var(--light); border-radius:12px; padding:3px 10px; box-shadow:0 1px 3px rgba(26,43,64,.2); }
   #busy { position:fixed; inset:0; background:rgba(255,255,255,.6); display:none; align-items:center; justify-content:center; z-index:15; font-weight:700; color:var(--deep); }
   .hide { display:none !important; }
+
+  /* ===== Layout: compact header, floating bottom bar, Home / Clock / Flags screens, More menu ===== */
+  header { padding:10px 14px; border-bottom:1px solid #E1E8F0; box-shadow:0 1px 3px rgba(26,43,64,.06); }
+  .hdr { display:flex; align-items:center; gap:10px; max-width:560px; margin:0 auto; }
+  .hdr > img { width:38px; height:38px; border-radius:50%; flex:none; }
+  .hdr .ttl { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .hdr .ttl b { font-size:17px; font-weight:800; color:var(--deep); line-height:1.2; }
+  header .sub { margin-top:0; font-size:13px; color:#5B6670; display:block; }
+  header .sub > span { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  #dayPick { width:auto; min-height:0; height:28px; padding:0 6px; font-size:13px; border:1px solid #C9D6E4; border-radius:8px; }
+  #leaderLabel:empty { display:none; }
+  .leadChip { width:auto; min-height:0; height:38px; border:1px solid #C9D6E4; background:#F2F5F9; border-radius:19px; padding:0 12px; font-size:14px; font-weight:600; color:var(--deep);
+              display:flex; align-items:center; gap:4px; max-width:44vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; }
+  .leadChip span { overflow:hidden; text-overflow:ellipsis; }
+  main { padding-bottom:118px; }
+  #toast { bottom:112px; }
+  #guides { display:none; }
+  /* crew rows: white rows with a status pill instead of tinted rows and underlined links */
+  .row.st-on, .row.st-lunch, .row.st-out, .row.st-other { background:none; box-shadow:none; }
+  #crewList .status a, #crewList .status a:visited { color:inherit; text-decoration:none; }
+  #crewList .editlink { color:var(--dark) !important; text-decoration:none; font-weight:600; }
+  .stp { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:2px; white-space:nowrap; }
+  .stp.on { color:#135C36; background:#DDF2E5; } .stp.lunch { color:#7A4A00; background:#FFEFC7; }
+  .stp.out { color:#4A5560; background:#EEF2F6; } .stp.other { color:#24497A; background:#E3ECF8; } .stp.none { color:#4A5560; background:#F2F5F9; border:1px solid #DDE3EA; }
+  #crewTotals .legend { display:none; }
+  #crewList .status.on, #crewList .status.lunch { color:#2D3A44; font-weight:500; }
+  header .sub > span:has(#dayPick:not(.hide)) #dateLabel { display:none; }
+  .big.lun { background:#fff; color:#7A4A00; border:2px solid #C98A12; }
+  .big.lun:disabled { opacity:.5; }
+  /* screens */
+  body.v-home #clockCard { display:none; }
+  body.v-clock #mainView > :not(#clockCard) { display:none !important; }
+  body:not(.v-flags) #approveCard { display:none !important; }
+  body.v-flags #mainView, body.v-flags #setup, body.v-flags #selfView, body.v-flags #mgrLoginCard, body.v-flags #homeHelp,
+  body.v-flags main > .banner { display:none !important; }
+  #crewNow { display:flex; align-items:center; gap:12px; cursor:pointer; }
+  #crewNow .cn { flex:1; display:flex; flex-direction:column; gap:8px; }
+  #crewNow .cn b { font-size:15px; }
+  #crewNow .chips2 { display:flex; gap:6px; flex-wrap:wrap; } #crewNow .stp { margin:0; }
+  /* floating bottom bar */
+  #tabbar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom, 0px)); width:calc(100% - 28px); max-width:520px; height:64px;
+            border-radius:32px; background:rgba(26,43,64,.96); box-shadow:0 8px 24px rgba(26,43,64,.28); display:grid; grid-template-columns:repeat(5, minmax(0, 1fr));
+            align-items:center; padding:0 6px; box-sizing:border-box; z-index:12; }
+  #tabbar.hide { display:none; }
+  #tabbar .tab { width:auto; min-height:0; height:56px; margin:0; padding:0; background:none; border:0; border-radius:16px; color:#A9C3E0; font-size:11px; font-weight:600;
+                 display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; position:relative; }
+  #tabbar .tab.on { color:#fff; font-weight:800; }
+  #tabbar .tab svg { width:22px; height:22px; }
+  #tabbar .clockWrap { display:flex; justify-content:center; }
+  #tabbar .clockBtn { width:76px; height:76px; margin:-30px 0 0; padding:0; border-radius:50%; border:5px solid var(--bg); background:var(--ok); color:#fff; min-height:0;
+                      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; box-shadow:0 6px 16px rgba(30,123,74,.4); font-size:12px; font-weight:800; }
+  #tabbar .clockBtn.on { box-shadow:0 0 0 3px var(--ok), 0 6px 16px rgba(30,123,74,.4); }
+  #tabbar .clockBtn svg { width:26px; height:26px; }
+  #tabbar .badge { position:absolute; top:4px; left:calc(50% + 4px); min-width:18px; height:18px; border-radius:9px; background:#D9443A; color:#fff; font-size:11px; font-weight:800;
+                   display:flex; align-items:center; justify-content:center; padding:0 4px; box-sizing:border-box; border:2px solid #1A2B40; }
+  /* More menu */
+  #moreSheet { position:fixed; inset:0; background:rgba(26,43,64,.55); z-index:25; display:flex; align-items:flex-end; justify-content:center; }
+  #moreSheet.hide { display:none; }
+  #moreSheet .sheet { background:#fff; width:100%; max-width:560px; border-radius:22px 22px 0 0; padding:10px 16px calc(22px + env(safe-area-inset-bottom, 0px)); max-height:86vh; overflow:auto; box-sizing:border-box; }
+  #moreSheet .grab { width:40px; height:5px; border-radius:3px; background:#C9D6E4; margin:0 auto; }
+  #moreSheet .shHead { display:flex; align-items:center; justify-content:space-between; height:50px; }
+  #moreSheet .shHead b { font-size:20px; }
+  #moreSheet .shX { width:40px; height:40px; min-height:0; border-radius:50%; background:#EEF2F6; color:var(--deep); font-size:18px; padding:0; margin:0; }
+  #moreSheet .sec { font-size:12px; font-weight:800; letter-spacing:1px; color:#5B6670; padding:12px 0 4px; }
+  #moreSheet .mi { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; margin:0; padding:0; background:none; border:0; border-bottom:1px solid #EEF2F6; border-radius:0;
+                   color:var(--deep); font-size:16px; font-weight:600; text-align:left; text-decoration:none; }
+  #moreSheet .mi i { width:36px; height:36px; border-radius:10px; background:#DCE8F5; display:flex; align-items:center; justify-content:center; flex:none; font-style:normal; font-size:17px; }
+  #moreSheet .mi.red { color:var(--stop); font-weight:700; } #moreSheet .mi.red i { background:#FBE7E4; }
+  #moreSheet .foot { font-size:13px; color:#5B6670; text-align:center; margin:14px 0 0; }
+  /* flags */
+  .fl { border:1px solid #E1E8F0; border-radius:14px; padding:12px; margin-bottom:10px; }
+  .fl.red { border:2px solid #F1C6C0; }
+  .fl .fh { display:flex; align-items:center; gap:8px; }
+  .fl .fh b { flex:1; font-size:15px; }
+  .fl .tag { font-size:11px; font-weight:800; border-radius:999px; padding:3px 8px; }
+  .fl .tag.r { background:var(--stop); color:#fff; } .fl .tag.y { background:#FFE08A; color:#5C3A00; }
+  .fl .fw { font-size:14px; color:#2D3A44; margin:6px 0 8px; }
+  .fl .fb { display:flex; gap:8px; } .fl .fb button { margin:0; }
+  .fchips { display:flex; gap:8px; margin:4px 0 12px; flex-wrap:wrap; }
+  .fchips button { width:auto; min-height:0; height:34px; border-radius:17px; padding:0 14px; font-size:14px; font-weight:700; background:#fff; border:1px solid #C9D6E4; color:var(--deep); margin:0; }
+  .fchips button.on { background:var(--deep); color:#fff; border-color:var(--deep); }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><img src="data:image/png;base64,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" alt="Rivendell Tree Experts"><h1>Time Clock</h1></div>
-  <div class="sub"><span><span id="dateLabel">Loading…</span><input type="date" id="dayPick" class="hide" onchange="pickDay(this.value)"></span></div>
-  <div class="navbar"><button id="homeBtn" class="navLink hide" onclick="goHome()">Home</button><span id="leaderLabel"></span><button id="mgrBtn" class="navLink hide" onclick="openMgr()">Manager</button><button id="mgrLoginBtn" class="switchBtn hide" onclick="showMgrLogin()">Manager login</button><button id="mgrOutBtn" class="switchBtn hide" onclick="mgrLogout()">Log out</button></div>
+  <div class="hdr"><img src="data:image/png;base64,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" alt="Rivendell Tree Experts"><div class="ttl"><b>Time Clock</b><div class="sub"><span><span id="dateLabel">Loading…</span><input type="date" id="dayPick" class="hide" onchange="pickDay(this.value)"></span></div></div><span id="leaderLabel"></span></div>
+  <div class="navbar" style="display:none"><button id="homeBtn" class="navLink hide" onclick="goHome()">Home</button><button id="mgrBtn" class="navLink hide" onclick="openMgr()">Manager</button><button id="mgrLoginBtn" class="switchBtn hide" onclick="showMgrLogin()">Manager login</button><button id="mgrOutBtn" class="switchBtn hide" onclick="mgrLogout()">Log out</button></div>
 </header>
 
 <main>
@@ -204,7 +284,7 @@ if ('serviceWorker' in navigator) {
       <p id="pinHelp" class="muted"></p>
     </div>
     <button class="big in" onclick="saveLeader()">Continue</button>
-    <p class="muted">This phone remembers your name and PIN. To change it later, tap <b>Switch leader</b> next to your name at the top of the screen.</p>
+    <p class="muted">This phone remembers your name and PIN. To change it later, tap your name at the top, or <b>More › Switch crew leader</b>.</p>
     <p class="installRow"><button class="installBtn" onclick="installApp()">📲 Install app</button></p>
   </div>
   <div id="mgrLoginCard" class="card hide"></div>
@@ -212,8 +292,10 @@ if ('serviceWorker' in navigator) {
   <div id="selfView" class="hide"></div>
 
   <div id="mainView" class="hide">
-    <!-- Day clock -->
-    <div class="card">
+    <!-- Home: who is on the clock (tap for the Clock page) -->
+    <div class="card" id="crewNow" onclick="tabClock()"></div>
+    <!-- Clock In & Out page -->
+    <div class="card" id="clockCard">
       <h2><span id="crewTitle">Today's Crew</span> <button class="small punch" onclick="togglePicker()">+ Add</button></h2>
       <div id="picker" class="editor hide">
         <div class="muted">Check a name to add them to today's crew (they come in checked, ready to clock in):</div>
@@ -257,8 +339,7 @@ if ('serviceWorker' in navigator) {
     <!-- Drive split -->
     <div class="card" id="driveCard"></div>
 
-    <div style="text-align:center;margin-bottom:24px"><button class="small" onclick="refresh()">Refresh</button>
-      <p class="muted"><a href="#" onclick="openSelf(leader);return false">🕒 My own hours</a></p><p class="installRow"><button class="installBtn" onclick="installApp()">📲 Install app</button></p></div>
+    <div style="text-align:center;margin-bottom:24px"><button class="small" onclick="refresh()">Refresh</button></div>
   </div>
 
   <!-- Manager view (approvers only) -->
@@ -269,6 +350,8 @@ if ('serviceWorker' in navigator) {
   <div id="guides" class="guides"></div>
 </main>
 
+<nav id="tabbar" class="hide" aria-label="Main"><button class="tab" id="tHome" onclick="tabHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button><button class="tab" id="tHours" onclick="tabHours()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3M16 3v3"/><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>Hours</button><button class="tab" id="tMgr" onclick="tabMgr()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1"/></svg>Manager</button><span class="clockWrap"><button class="clockBtn" id="tClock" onclick="tabClock()" aria-label="Clock in and out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Clock</button></span><button class="tab" id="tFlags" onclick="tabFlags()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Flags<span class="badge hide" id="flagBadge"></span></button><button class="tab" id="tYard" onclick="askYard()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Yard</button><button class="tab" id="tMore" onclick="openMore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>More</button></nav>
+<div id="moreSheet" class="hide" onclick="if(event.target===this)closeMore()"><div class="sheet" role="dialog" aria-label="More"><div class="grab"></div><div class="shHead"><b>More</b><button class="shX" onclick="closeMore()" aria-label="Close">✕</button></div><div id="moreBody"></div></div></div>
 <div id="busy">Saving…</div><div id="syncPill">Updating…</div>
 <div id="toast"></div><div id="yardPop" onclick="if(event.target===this)closeYard()"></div><div id="doneBox" onclick="this.style.display='none'"><div class="ck">✓</div><div class="msg"></div><div class="who"></div></div>
 
@@ -889,7 +972,7 @@ if ('serviceWorker' in navigator) {
     if (!leader || s.roster.indexOf(leader) === -1) { if (!selfShown) showSetup(); renderApprovals(); return; }
     if (selfShown) return;                 // looking at "my hours": don't pop the crew screen back up
     $('setup').classList.add('hide'); $('mainView').classList.remove('hide');
-    $('leaderLabel').innerHTML = '<b>' + esc(leader) + '</b> <button class="switchBtn" onclick="showSetup()">Switch leader</button>';
+    $('leaderLabel').innerHTML = '<button class="leadChip" onclick="showSetup()" aria-label="Switch crew leader"><span>' + esc(leader) + '</span> ▾</button>';
     renderForgot(); renderOT();
     if (!s.isToday) {          // past day: show exactly who was on this leader's crew that day
       crew = uniq([leader].concat(s.entries.filter(function (e) { return e.leader === leader; }).map(function (e) { return e.employee; })));
@@ -980,8 +1063,8 @@ if ('serviceWorker' in navigator) {
       var mine = es.filter(function (e) { return e.leader === leader; });
       if (mine.some(function (e) { return e.open; })) nOn++;
       var lines = mine.map(function (e) {
-        var txt = e.onLunch ? 'In ' + e.inText + ' · at lunch since ' + e.lOutText + ' (' + fmtDur(Date.now() - e.lunchMs) + ')'
-                : e.open ? 'In ' + e.inText + ' · on the clock ' + fmtDur(Date.now() - e.inMs)
+        var txt = e.onLunch ? 'In ' + e.inText + ' · lunch since ' + e.lOutText + ' (' + fmtDur(Date.now() - e.lunchMs) + ')'
+                : e.open ? 'In ' + e.inText + ' · ' + fmtDur(Date.now() - e.inMs)
                          : e.inText + ' – ' + e.outText + (e.lunch ? ' (−' + e.lunch + 'm lunch)' : '') + ' · ' + (e.hours === '' ? '' : Number(e.hours).toFixed(2) + ' h');
         if (!e.open && e.hours !== '') totalHrs += Number(e.hours);
         var lunchLine = e.lOutText && !e.onLunch ? '<div class="loc">Lunch ' + esc(e.lOutText) + ' – ' + esc(e.lInText) + '</div>' : '';
@@ -992,12 +1075,14 @@ if ('serviceWorker' in navigator) {
       }).join('');
       if (!lines) lines = other ? '<div class="status">On ' + esc(other.leader) + '\'s crew today</div>' +
         (state.isToday && !other.onLunch ? '<div class="loc"><a href="#" class="editlink" onclick="pullOver(' + ci + ');return false">⇄ Move to my crew</a></div>' : '')
-        : '<div class="status">Not clocked in</div>';
+        : (state.isToday ? '' : '<div class="status">Not clocked in</div>');
       var removable = !mine.length && name !== leader;
       var cur = mine.filter(function (e) { return e.open; })[0];
       var st = cur ? (cur.onLunch ? 'st-lunch' : 'st-on') : mine.length ? 'st-out' : other ? 'st-other' : '';
       html += '<div class="row ' + st + '"><input type="checkbox" class="punch" ' + (selected[name] ? 'checked' : '') + ' onchange="toggleSel(' + ci + ', this.checked)">' +
               '<div class="who"><div class="name">' + esc(name) + (name === leader ? '<span class="pill">lead</span>' : '') +
+              (state.isToday ? '<span class="stp ' + ({ 'st-on': 'on', 'st-lunch': 'lunch', 'st-out': 'out', 'st-other': 'other' }[st] || 'none') + '">' +
+                ({ 'st-on': 'On the clock', 'st-lunch': 'At lunch', 'st-out': 'Clocked out', 'st-other': 'Other crew' }[st] || 'Not in') + '</span>' : '') +
               (function () { var h = weekOf(name), lim = (state && state.otLimit) || 40; return h ? '<span class="pill' + (h >= lim ? ' ot' : '') + '">' + (h >= lim ? 'OT · ' : 'wk ') + h + ' h</span>' : ''; })() +
               '</div>' + lines + '</div>' +
               (removable ? '<button class="x" title="Remove" onclick="removeCrew(' + ci + ')">×</button>' : '') + '</div>';
@@ -1339,18 +1424,38 @@ if ('serviceWorker' in navigator) {
     el.innerHTML = 'Assigned ' + t + ' of ' + autoTot + ' min ' + (t === autoTot ? '<span class="ok-text">✓</span>' : '<span class="bad-text">(' + (t > autoTot ? '+' : '') + (t - autoTot) + ')</span>');
   }
 
+  var flagFilter = 'all';
   function renderApprovals() {
     var c = $('approveCard');
-    if (!state || !state.approver) { c.classList.add('hide'); return; }
+    if (!state || !state.approver) { c.classList.add('hide'); renderNav(); return; }
     c.classList.remove('hide');
-    var p = state.pending || [];
-    c.innerHTML = '<h2>Flags to review <span class="pill">' + esc(state.approver) + '</span></h2>' +
-      '<button class="small" style="margin-bottom:8px" onclick="openMgr()">Open manager view (all crews, day / week / month / year)</button>' +
-      (p.length ? p.map(function (x) {
-        return '<div class="row"><div class="who"><div class="name">' + esc(x.title) + '</div><div class="status">' + esc(x.when) + ' · ' + esc(x.who) + '</div><div class="flag' + (x.why.indexOf('FORGOT') > -1 ? ' red' : '') + '">⚑ ' + esc(x.why) + '</div></div>' +
-          '<button class="small" onclick="approve(\'' + x.kind + '\',' + x.row + ')">Reviewed</button></div>';
-      }).join('') : '<p class="muted">No flags to review.</p>');
+    var p = state.pending || [], isRed = function (x) { return /FORGOT/.test(x.why); };
+    var nR = p.filter(isRed).length, nY = p.length - nR;
+    var list = p.filter(function (x) { return flagFilter === 'all' || (flagFilter === 'red') === isRed(x); })
+                .sort(function (a, b) { return isRed(b) - isRed(a); });
+    c.innerHTML = '<h2>Flags to review' + (p.length ? ' <button class="small" onclick="reviewAllFlags()">Mark all reviewed</button>' : '') + '</h2>' +
+      '<div class="fchips"><button class="' + (flagFilter === 'all' ? 'on' : '') + '" onclick="flagFilter=\'all\';renderApprovals()">All ' + p.length + '</button>' +
+      '<button class="' + (flagFilter === 'red' ? 'on' : '') + '" onclick="flagFilter=\'red\';renderApprovals()">Red ' + nR + '</button>' +
+      '<button class="' + (flagFilter === 'yellow' ? 'on' : '') + '" onclick="flagFilter=\'yellow\';renderApprovals()">Yellow ' + nY + '</button></div>' +
+      (list.length ? list.map(function (x) {
+        var r = isRed(x);
+        return '<div class="fl' + (r ? ' red' : '') + '"><div class="fh"><span class="tag ' + (r ? 'r">RED' : 'y">YELLOW') + '</span><b>' + esc(x.title) + '</b></div>' +
+          '<div class="fw">' + esc(x.who) + ' · ' + esc(x.when) + '<br><span class="muted">' + esc(x.why) + '</span></div>' +
+          '<div class="fb"><button class="small" onclick="openMgr()">' + (r ? 'Fix in manager view' : 'Open manager view') + '</button>' +
+          '<button class="small" onclick="approve(\'' + x.kind + '\',' + x.row + ')">Reviewed</button></div></div>';
+      }).join('') : '<p class="muted">' + (p.length ? 'None of these.' : 'No flags to review. Nice.') + '</p>') +
+      '<button class="small" style="margin-top:4px" onclick="openMgr()">Open manager view (all crews, day / week / month / year)</button>';
+    renderNav();
   }
+  function reviewAllFlags() {
+    var p = (state && state.pending) || []; if (!p.length) return;
+    if (!confirm('Mark all ' + p.length + ' flags as reviewed?')) return;
+    busy(true);
+    GSR().withSuccessHandler(function () { busy(false); toast('All marked reviewed'); refresh(); })
+      .withFailureHandler(function (e) { busy(false); toast((e && e.message) || String(e), true); })
+      .reviewMany(p.map(function (f) { return { kind: f.kind, row: f.row }; }), 'day', state.today);
+  }
+
 
   function toggleSel(i, on) { selected[crew[i]] = on; renderCrew(); }
   function selectAll(on) { crew.forEach(function (n) { selected[n] = on; }); renderCrew(); }
@@ -1609,6 +1714,92 @@ if ('serviceWorker' in navigator) {
     else { leader = ''; if (state) showSetup(); else refresh(); }
   }
 
+
+  /* ================= Bottom bar: Home · (Hours | Manager) · Clock · (Yard | Flags) · More ================= */
+  var view = 'home', autoViewFor = null;
+  function setView(v) {
+    view = v; document.body.classList.remove('v-home', 'v-clock', 'v-flags'); document.body.classList.add('v-' + v); renderNav();
+  }
+  function leaveOverlays() {
+    var was = document.body.classList.contains('mgr') || selfShown;
+    if (document.body.classList.contains('mgr')) { document.body.classList.remove('mgr'); mgrEditing = null; mgrAdding = false; pay = null; }
+    if (selfShown) { selfShown = false; $('selfView').classList.add('hide'); $('selfView').innerHTML = ''; localStorage.removeItem('rte_self'); }
+    closeMore();
+    return was;
+  }
+  function showCrewScreen(was) {
+    if (leader && state && state.roster.indexOf(leader) > -1) { $('setup').classList.add('hide'); $('mainView').classList.remove('hide'); render(); }
+    else if (state) showSetup();
+    if (was && typeof quietRefresh === 'function') quietRefresh();
+    window.scrollTo(0, 0);
+  }
+  function tabHome() { var was = leaveOverlays(); setView('home'); showCrewScreen(was); }
+  function tabClock() {
+    var was = leaveOverlays();
+    if (!leader) { setView('home'); showCrewScreen(was); toast('Pick the crew leader first.'); return; }
+    setView('clock'); showCrewScreen(was);
+  }
+  function tabFlags() { var was = leaveOverlays(); setView('flags'); renderApprovals(); window.scrollTo(0, 0); if (typeof quietRefresh === 'function') quietRefresh(); }
+  function tabMgr() { leaveOverlays(); setView('home'); openMgr(); renderNav(); }
+  function tabHours() {
+    leaveOverlays(); setView('home');
+    var me = leader || (state && state.approver);
+    if (me) { openSelf(me); renderNav(); return; }
+    setupMode = 'self'; showSetup(); setMode('self'); renderNav(); window.scrollTo(0, 0);
+  }
+  function renderNav() {
+    var b = $('tabbar'); if (!b) return;
+    if (!state) { b.classList.add('hide'); return; }
+    b.classList.remove('hide');
+    var mgrRole = !!state.approver, inMgr = document.body.classList.contains('mgr');
+    $('tHours').classList.toggle('hide', mgrRole); $('tYard').classList.toggle('hide', mgrRole);
+    $('tMgr').classList.toggle('hide', !mgrRole); $('tFlags').classList.toggle('hide', !mgrRole);
+    var act = inMgr ? 'tMgr' : selfShown ? 'tHours' : view === 'flags' ? 'tFlags' : view === 'clock' ? 'tClock' : 'tHome';
+    ['tHome', 'tHours', 'tMgr', 'tClock', 'tFlags', 'tYard', 'tMore'].forEach(function (id) { $(id).classList.toggle('on', id === act); if (id === act) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); });
+    var n = (state.pending || []).length, bd = $('flagBadge');
+    bd.textContent = n > 99 ? '99+' : n; bd.classList.toggle('hide', !n);
+    $('tFlags').setAttribute('aria-label', 'Flags' + (n ? ', ' + n + ' to review' : ''));
+  }
+  /** Home: a quick "who's on the clock" card that opens the Clock page. */
+  function renderHome() {
+    var c = $('crewNow'); if (!c || !state) return;
+    if (!leader || !state.isToday) { c.classList.add('hide'); return; }
+    c.classList.remove('hide');
+    var on = 0, lun = 0, out = 0, none = 0;
+    crew.forEach(function (n) {
+      var mine = entriesFor(n).filter(function (e) { return e.leader === leader; }), cur = mine.filter(function (e) { return e.open; })[0];
+      if (cur) { if (cur.onLunch) lun++; else on++; } else if (mine.length) out++; else none++;
+    });
+    c.innerHTML = '<div class="cn"><b>Crew right now</b><div class="chips2">' +
+      '<span class="stp on">' + on + ' on the clock</span>' + (lun ? '<span class="stp lunch">' + lun + ' at lunch</span>' : '') +
+      (out ? '<span class="stp out">' + out + ' clocked out</span>' : '') + (none ? '<span class="stp none">' + none + ' not in</span>' : '') +
+      '</div></div><span class="muted" style="font-weight:700;color:var(--dark)">Clock ›</span>';
+  }
+  /* ---------- More menu ---------- */
+  function openMore() { renderMore(); $('moreSheet').classList.remove('hide'); }
+  function closeMore() { var m = $('moreSheet'); if (m) m.classList.add('hide'); }
+  function renderMore() {
+    var mgrRole = !!(state && state.approver), html = '';
+    var guides = mgrRole ? ['manager', 'leader', 'member'] : leader ? ['leader', 'member'] : ['member'];
+    html += '<div class="sec">GUIDES</div>' + guides.map(function (k) {
+      return '<a class="mi" href="' + GUIDES[k][1] + '" target="_blank" rel="noopener" onclick="closeMore()"><i>📘</i>' + esc({ manager: 'Manager Guide', leader: 'Crew Leader Guide', member: 'Crew Member Guide' }[k]) + '</a>';
+    }).join('');
+    html += '<div class="sec">THIS PHONE</div>';
+    html += '<button class="mi" onclick="closeMore();leaveOverlays();setView(\'home\');setupMode=\'lead\';showSetup();setMode(\'lead\');window.scrollTo(0,0)"><i>⇄</i>' + (leader ? 'Switch crew leader' : 'Pick crew leader') + '</button>';
+    if (mgrRole) html += '<button class="mi" onclick="closeMore();leaveOverlays();openSelf(leader || state.approver);renderNav()"><i>🕒</i>My hours</button>';
+    if (!mgrRole) html += '<button class="mi" onclick="closeMore();showMgrLogin()"><i>🔑</i>Manager login</button>';
+    var inst = (typeof isInstalled === 'function') ? !isInstalled() : true;
+    if (inst) html += '<button class="mi" onclick="closeMore();' + (typeof installApp === 'function' ? 'installApp()' : 'showHomeHelp()') + '"><i>📲</i>Install app on this phone</button>';
+    if (leader || (state && state.mgrLogin)) html += '<button class="mi red" onclick="closeMore();logOutPhone()"><i>🚪</i>Log out</button>';
+    html += '<p class="foot">' + (leader ? 'Signed in as ' + esc(leader) : mgrRole ? 'Manager: ' + esc(state.approver) : 'Not signed in') + ' · Questions? Ask the office</p>';
+    $('moreBody').innerHTML = html;
+  }
+  /** Log out: managers end their manager login on this phone; crew leaders go back to the name screen. */
+  function logOutPhone() {
+    if (state && state.mgrLogin) { mgrLogout(); return; }
+    leaveOverlays(); setView('home'); goHome();
+  }
+
   /* ---------- Manager login: owners, managers and office on any phone ---------- */
   /** google.script.run that also sends this phone's manager-login token (if any) as an extra last argument. */
   function GSR() { return wrapRun(google.script.run); }
@@ -1762,6 +1953,28 @@ if ('serviceWorker' in navigator) {
     if (state && leader && !document.hidden && editing === null && editingStop === null && !typing) { renderCrew(); if (openStop()) renderStop(); }
   }, 60000);
   renderQueue();
+
+  /* keep the bottom bar, Home card and the default screen in step */
+  (function () {
+    var _ls = loadState, _r = render, _ss = showSetup, _om = openMgr, _rs = renderSelf, _cs = closeSelf;
+    loadState = function (s) {
+      _ls(s);
+      if (leader && state && state.isToday && autoViewFor !== leader + '|' + state.today) {
+        autoViewFor = leader + '|' + state.today;
+        var started = state.entries.some(function (e) { return e.leader === leader; });
+        if (view !== 'flags') setView(started ? 'home' : 'clock');      // start of the day opens straight to Clock
+      }
+      if (!leader && view === 'clock') setView('home');
+      renderHome(); renderNav();
+    };
+    render = function () { _r(); renderHome(); renderNav(); };
+    showSetup = function () { _ss(); if (view === 'clock') setView('home'); renderNav(); };
+    openMgr = function () { _om(); renderNav(); };
+    renderSelf = function () { _rs(); renderNav(); };
+    closeSelf = function (d) { _cs(d); renderNav(); };
+  })();
+  setView('home');
+
   (function start() {
     var c = null;
     try { c = JSON.parse(localStorage.getItem('rte_cache') || 'null'); } catch (e) { c = null; }
