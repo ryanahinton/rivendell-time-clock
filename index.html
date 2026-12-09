@@ -365,6 +365,116 @@ if ('serviceWorker' in navigator) {
   #crewList .leadRow .sdot.sd-none { background:transparent; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55); }
   #crewList .leadRow .sdot.sd-out { background:#B8C4D2; }
   #pickerList .pickRow .status.st-on { color:#1E7A47; font-weight:600; } #pickerList .pickRow .status.st-lunch { color:#9A6400; font-weight:600; }
+
+  /* ===== Jobs page (2026 look) ===== */
+  #stopCard.stopWrap { display:flex; flex-direction:column; gap:12px; background:none; border:0; box-shadow:none; padding:0; }
+  .jobHero { background:linear-gradient(135deg,#1A2B40 0%,#24456B 100%); color:#fff; border:0 !important; box-shadow:0 8px 20px rgba(26,43,64,.2); border-radius:20px; display:flex; flex-direction:column; gap:10px; }
+  .jhTop { display:flex; justify-content:space-between; align-items:center; }
+  .jhEye { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#9FC3EA; }
+  .livePill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#BDF0D0; background:rgba(46,139,87,.28); border-radius:999px; padding:3px 10px; }
+  .livePill i { width:7px; height:7px; border-radius:50%; background:#4ADE80; box-shadow:0 0 0 3px rgba(74,222,128,.25); animation:livep 2s infinite; }
+  @keyframes livep { 50% { opacity:.45; } }
+  .jhName { font-size:22px; font-weight:800; line-height:1.2; }
+  .jtag { font-size:11px; font-weight:700; background:rgba(255,255,255,.15); color:#E4EEF9; border-radius:6px; padding:2px 7px; margin-left:8px; vertical-align:3px; }
+  .jhSub { font-size:13px; color:#C9D8E8; }
+  .jhTime { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .jhBig { font-size:44px; font-weight:800; letter-spacing:-.02em; line-height:1; font-variant-numeric:tabular-nums; }
+  .jhLbl { font-size:12px; font-weight:700; color:#C9D8E8; margin-top:2px; } .jhLbl span { font-weight:500; color:#8FA6BF; }
+  .hchips { display:flex; flex-wrap:wrap; gap:8px; }
+  .hchip { display:inline-flex; align-items:center; gap:8px; margin:0; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:6px 12px 6px 6px; font-size:14px; font-weight:600; color:#fff; cursor:pointer; }
+  .hchip input { position:absolute; opacity:0; width:1px; height:1px; }
+  .hchip i { width:22px; height:22px; border-radius:50%; border:2px solid rgba(255,255,255,.55); flex:none; }
+  .hchip:has(input:checked) { background:rgba(76,147,219,.22); border-color:rgba(127,178,229,.7); }
+  .hchip:has(input:checked) i { background:#4C93DB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat; border-color:#4C93DB; }
+  .jobHero .flag { background:rgba(255,255,255,.1); color:#FFE2A8; }
+  .leaveCard { border-radius:20px; display:flex; flex-direction:column; gap:6px; }
+  .lcTitle { font-size:16px; font-weight:800; color:var(--deep); margin-bottom:4px; }
+  .lcLbl, .leaveCard label { font-size:13px; font-weight:700; color:var(--deep); margin:8px 0 2px; }
+  .lcLbl .req { color:#B3261E; } .lcLbl .opt { color:#7A8794; font-weight:500; }
+  .seg2 { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#EEF2F6; border-radius:14px; padding:4px; }
+  .seg2 button { width:auto; min-height:0; height:46px; margin:0; border:0; border-radius:11px; background:transparent; color:var(--deep); font-size:15px; font-weight:700; }
+  .seg2 button.sel { background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  .seg2 button.sel.y { outline:2px solid #2E8B57; color:#1E7A47; } .seg2 button.sel.n { outline:2px solid #2F6DAA; color:#1F4E80; }
+  .reqNote { font-size:12.5px; font-weight:600; color:#B3261E; } .lcNote { font-size:12.5px; color:#5B6670; }
+  .leaveCard .steps { gap:10px; }
+  .stepper { display:flex; align-items:center; gap:4px; border:1px solid #DDE4EC; border-radius:14px; height:52px; padding:0 6px; background:#fff; }
+  .stepper button { width:40px; height:40px; min-height:0; margin:0; padding:0; border:0; border-radius:10px; background:#EEF2F6; color:var(--deep); font-size:22px; font-weight:600; flex:none; }
+  .stepper input { flex:1; min-width:0; border:0; text-align:center; font-size:17px; font-weight:800; padding:0; height:40px; background:transparent; -moz-appearance:textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .leaveCard input[type=text] { border-radius:14px; min-height:50px; }
+  .leaveBtn { border-radius:16px; margin-top:12px; }
+  .leaveBtn:disabled { background:#E7EBF0 !important; color:#9AA6B2 !important; box-shadow:none; }
+  .ghostBtn { width:100%; min-height:0; height:46px; margin-top:6px; border:0; border-radius:14px; background:#EEF3F9; color:var(--deep); font-size:15px; font-weight:700; }
+  .sideBox { background:#F6F8FB; border-radius:14px; padding:12px; margin-top:4px; }
+  .nextCard { border-radius:20px; }
+  .jstats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .jst { background:#fff; border:1px solid #E6ECF2; border-radius:16px; padding:12px; }
+  .jst b { display:block; font-size:20px; font-weight:800; color:var(--deep); } .jst span { font-size:12px; color:#5B6670; font-weight:600; }
+  .tlCard h2, #driveCard h2 { display:flex; align-items:center; justify-content:space-between; }
+  .hdrLink { font-size:14px; font-weight:700; color:#2F6DAA; text-decoration:none; }
+  .tl { position:relative; padding-left:26px; }
+  .tl:before { content:''; position:absolute; left:8px; top:12px; bottom:12px; width:2px; background:#E1E8F0; }
+  .tl .ev { position:relative; padding:8px 0; }
+  .tl .ev:before { content:''; position:absolute; left:-23px; top:13px; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 3px #98A4B0; }
+  .tl .ev-job:before { box-shadow:inset 0 0 0 3px #2E8B57; } .tl .ev-dump:before { box-shadow:inset 0 0 0 3px #D99A00; } .tl .ev-ind:before { box-shadow:inset 0 0 0 3px #6C8EBF; }
+  .tl .ev-now:before { background:#2E8B57; box-shadow:0 0 0 4px rgba(46,139,87,.2); }
+  .tl .evl { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .tl .evl b { font-size:15px; color:var(--deep); } .tl .evl em { font-style:normal; font-weight:800; font-size:15px; white-space:nowrap; }
+  .tl .evl em.t { font-weight:600; font-size:13px; color:#5B6670; } .tl .evl em.now { color:#2E8B57; font-size:13px; }
+  .tl .evt { display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
+  .tl .tag { font-size:11px; font-weight:700; background:#EEF2F6; color:#4A5560; border-radius:6px; padding:1px 6px; }
+  .tl .tag.ok { background:#DDF2E5; color:#135C36; } .tl .tag.no { background:#FFEFC7; color:#7A4A00; }
+  .tl .evs { font-size:12.5px; color:#5B6670; margin-top:3px; } .tl .evs a { color:inherit; text-decoration:none; } .tl .evs.note { font-style:italic; }
+  .tl .drvLine { font-size:12px; color:#7A8794; padding:2px 0; }
+
+  /* round checks on crew chips (Next stop, dump run) */
+  .nextCard .chip, .sideBox .chip, #dumpCard .chip { border-radius:999px; padding:6px 12px 6px 6px; gap:8px; background:#fff; border:1.5px solid #D5DDE6; }
+  .nextCard .chip input, .sideBox .chip input, #dumpCard .chip input { -webkit-appearance:none; appearance:none; width:22px; height:22px; min-height:0; margin:0; padding:0; border-radius:50%; border:2px solid #B9C7D6; background:#fff; flex:none; }
+  .nextCard .chip:has(input:checked), .sideBox .chip:has(input:checked), #dumpCard .chip:has(input:checked) { background:#EAF2FB; border-color:#2F6DAA; }
+  .nextCard .chip input:checked, .sideBox .chip input:checked, #dumpCard .chip input:checked { background:#2F6DAA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat; border-color:#2F6DAA; }
+  .nextCard .seg { border-radius:14px; }
+  .nextCard .big.go { border-radius:16px; }
+
+  /* ===== Hours page (2026 look) ===== */
+  .hrsHero { border-radius:20px; }
+  .hrTop { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .hrEye { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#5B6670; }
+  .hrDates { font-size:13px; color:#5B6670; margin-top:2px; }
+  .wkArrows { display:flex; gap:6px; }
+  .wkArrows button { width:38px; height:38px; min-height:0; margin:0; padding:0; border-radius:50%; border:1px solid #C9D6E4; background:#fff; color:var(--deep); font-size:22px; line-height:1; }
+  .wkArrows button:disabled { opacity:.35; }
+  .hrBigRow { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:8px; }
+  .hrBig { font-size:48px; font-weight:800; letter-spacing:-.02em; line-height:1; color:var(--deep); font-variant-numeric:tabular-nums; }
+  .hrUnit { font-size:16px; font-weight:700; color:#5B6670; margin-left:6px; }
+  .hrLive { text-align:right; font-size:12.5px; color:#5B6670; display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+  .livePill.on { color:#135C36; background:#DDF2E5; } .livePill.on i { background:#2E8B57; box-shadow:0 0 0 3px rgba(46,139,87,.2); }
+  .otBar { position:relative; height:12px; border-radius:6px; background:#E8EDF3; display:flex; overflow:hidden; margin:14px 0 6px; }
+  .otBar i { display:block; height:100%; }
+  .todayPart { background:repeating-linear-gradient(135deg,#9CC9AE 0 4px,#C8E3D3 4px 8px) !important; }
+  .otMark { position:absolute; top:0; bottom:0; width:2px; background:#1A2B40; opacity:.35; }
+  .otRow { display:flex; justify-content:space-between; font-size:12.5px; color:#5B6670; } .otRow .otc { color:#B3261E; }
+  .hrLeg { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; font-size:12.5px; font-weight:600; color:#4A5560; }
+  .hrLeg i { display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:6px; vertical-align:0; }
+  .wkCard { border-radius:20px; padding:12px 12px 10px; }
+  .wkChart { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; }
+  .wd { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; width:auto; min-height:0; margin:0; padding:0; border:0; background:none; font-size:11px; font-weight:700; color:#5B6670; }
+  .wd .wv { font-size:10.5px; color:#1A2B40; font-weight:700; min-height:13px; }
+  .wd .wc { width:100%; max-width:40px; border-radius:8px; background:#E8EDF3; display:flex; flex-direction:column-reverse; overflow:hidden; }
+  .wd .wc i { display:block; width:100%; }
+  .wd.empty { color:#A3AEBA; }
+  .dayCard { border-radius:20px; }
+  .dayCard .miniBar { height:6px; border-radius:3px; display:flex; overflow:hidden; background:#E8EDF3; margin:10px 0 2px; }
+  .dayCard .miniBar i { display:block; height:100%; }
+  .dayCard .jr { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #EEF2F6; }
+  .dayCard .jobs .jr:first-child { border-top:0; }
+  .dayCard .jrl b { display:block; font-size:14.5px; color:var(--deep); }
+  .dayCard .jrl b i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; vertical-align:1px; }
+  .dayCard .jrl small { display:block; font-size:12px; color:#5B6670; margin-left:16px; }
+  .dayCard .jrNote { margin:4px 0 0 16px; }
+  .dayCard .jr em { font-style:normal; font-weight:800; color:var(--deep); }
+  .dayCard .mutedB { color:#5B6670 !important; font-weight:600; }
+  .liveTxt { color:#2E8B57; font-weight:700; }
+  .hrsFoot { text-align:center; font-size:12.5px; }
 </style>
 </head>
 <body>
@@ -443,9 +553,10 @@ if ('serviceWorker' in navigator) {
     <div class="card punch" id="stopCard"></div>
     <div class="card hide punch" id="dumpCard"></div>
 
-    <!-- Today's stops -->
-    <div class="card">
-      <h2 id="stopsTitle">Today's Jobs &amp; Indirect</h2>
+    <!-- Today's totals + timeline -->
+    <div class="jstats" id="jStats"></div>
+    <div class="card tlCard">
+      <h2><span id="stopsTitle">Today</span><a href="#" id="driveLink" class="hdrLink" onclick="toggleDrive();return false">Adjust drive ›</a></h2>
       <div id="stopList"></div>
     </div>
 
@@ -1072,7 +1183,7 @@ if ('serviceWorker' in navigator) {
     document.body.classList.toggle('ro', !!s.readOnly);
     document.body.classList.toggle('past', !s.isToday);
     $('crewTitle').textContent = s.isToday ? "Today's Crew" : 'Crew on ' + s.dayLabel;
-    $('stopsTitle').textContent = s.isToday ? "Today's Jobs & Indirect" : 'Jobs & Indirect on ' + s.dayLabel;
+    $('stopsTitle').textContent = s.isToday ? 'Today' : s.dayLabel;
     var pb = $('pastBanner');
     if (s.isToday) pb.classList.add('hide');
     else { pb.classList.remove('hide'); pb.innerHTML = (s.readOnly ? 'You\'re viewing ' + esc(s.dayLabel) + ' (view only). To fix a time on a past day, ask a manager or the office.'
@@ -1377,31 +1488,80 @@ if ('serviceWorker' in navigator) {
   }
   function typeWord(t) { return t === 'Indirect' ? 'task' : t === 'Dump' ? 'dump run' : 'job'; }
 
+  /* Jobs page helpers: what's typed in "Before you leave" survives the once-a-minute refresh */
+  var leaveDrafts = {}, sideOpen = false, driveOpen = false;
+  function leaveDraft(row) { return leaveDrafts[row] || (leaveDrafts[row] = {}); }
+  function draftSet(row, k, v) { leaveDraft(row)[k] = v; }
+  function draftCrew(row) { leaveDraft(row).crew = checkedVals('lvcrew'); }
+  function pickDone(row, v) {
+    leaveDraft(row).done = v; $('lvDone').value = v;
+    Array.prototype.forEach.call(document.querySelectorAll('#lvDoneSeg button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'sel ' + (v === 'Y' ? 'y' : 'n') : ''; });
+    $('lvDoneNote').classList.add('hide'); $('lvNotYet').classList.toggle('hide', v !== 'N'); $('lvBtn').disabled = false;
+  }
+  function stepper(id, label, v, row) {
+    v = v === '' || v == null ? 0 : Number(v);
+    var k = id === 'lvLoader' ? 'loader' : 'lift';
+    return '<div><div class="lcLbl">' + label + '</div><div class="stepper"><button type="button" onclick="stepNum(\'' + id + '\',-0.5,' + row + ',\'' + k + '\')" aria-label="Less">−</button>' +
+      '<input type="number" id="' + id + '" min="0" step="0.25" inputmode="decimal" value="' + v + '" oninput="draftSet(' + row + ',\'' + k + '\',this.value)">' +
+      '<button type="button" onclick="stepNum(\'' + id + '\',0.5,' + row + ',\'' + k + '\')" aria-label="More">+</button></div></div>';
+  }
+  function stepNum(id, d, row, k) { var i = $(id), v = Math.max(0, Math.round(((Number(i.value) || 0) + d) * 4) / 4); i.value = v; draftSet(row, k, String(v)); }
+  function clockDur(ms) { var m = Math.max(0, Math.floor(ms / 60000)); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }
+  function tickLive() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-since]'), function (el) { el.textContent = clockDur(Date.now() - Number(el.getAttribute('data-since'))); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mh]'), function (el) {
+      var p = el.getAttribute('data-mh').split('|'), n = Number(p[1]);
+      el.textContent = el.textContent.replace(/[\d.]+ man-hrs/, ((Date.now() - Number(p[0])) / 3600000 * n).toFixed(1) + ' man-hrs');
+    });
+  }
+  setInterval(tickLive, 15000);
+  function toggleDrive() { driveOpen = !driveOpen; renderDrive(); if (driveOpen) $('driveCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   function renderStop() {
     var s = openStop(), c = $('stopCard');
     if (s) {
       var stopCrew = s.crew.split(', ').filter(Boolean);
       var pool = crew.filter(function (n) { return stopCrew.indexOf(n) === -1; }).concat(stopCrew);
       var title = s.type === 'Indirect' ? 'Indirect time' : s.type === 'Dump' ? 'Dump run' : 'On the job';
-      var side = openSide();
-      c.innerHTML = '<h2>' + title + '<span class="pill">since ' + esc(s.arrText) + '</span></h2>' +
-        '<div class="name" style="font-size:18px">' + esc(s.name) + (s.type === 'Job' ? '<span class="pill">' + esc(s.dept || 'GTC') + '</span>' : '') + '</div>' +
-        '<div class="status on">' + fmtDur(Date.now() - s.arrMs) + (s.type === 'Dump' ? '' : ' on site') + ' · ' + s.count + ' crew</div>' +
-        (s.arrLoc ? '<div class="loc">📍 ' + esc(s.arrLoc) + '</div>' : '') + flagHtml(s.check, s.reviewed) +
-        '<label>' + (s.type === 'Dump' ? 'Who went to the dump' : 'Crew on this ' + typeWord(s.type)) + '</label>' + crewChips(pool, function (n) { return stopCrew.indexOf(n) > -1; }, 'lvcrew') +
-        (s.type === 'Job' ? '<label for="lvDone">Is the job completed at the time you leave?</label><select id="lvDone"><option value="Y">Yes</option><option value="N">No</option></select>' + deptHtml('lvDept', s.dept) + treatHtml('lvTreat', s.treat, s.dept) + equipHtml('lv', s) : '') +
-        (s.type === 'Dump' ? '<label>Charge this dump run to</label>' + chargeHtml('lv', s.charge, s.chargeSplit) : '') +
-        '<label for="lvNotes">Notes (optional)</label><input type="text" id="lvNotes" value="' + esc(s.notes) + '" placeholder="e.g. reschedule for bucket">' +
-        '<button class="big out" onclick="doLeave(' + s.row + ')">' + (s.type === 'Indirect' ? 'Stop Indirect Time' : s.type === 'Dump' ? 'End Dump Run' : 'Leave Job') + '</button>' +
+      var side = openSide(), isJob = s.type === 'Job', dr = leaveDraft(s.row);
+      var mh = ((Date.now() - s.arrMs) / 3600000 * s.count).toFixed(1);
+      c.className = 'punch stopWrap';
+      var heroChips = '<div class="hchips">' + uniq(pool).map(function (n) {
+        var on = dr.crew ? dr.crew.indexOf(n) > -1 : stopCrew.indexOf(n) > -1;
+        return '<label class="hchip"><input type="checkbox" class="lvcrew" value="' + esc(n) + '"' + (on ? ' checked' : '') + ' onchange="draftCrew(' + s.row + ')"><i></i>' + esc(n) + '</label>';
+      }).join('') + '</div>';
+      var hero = '<div class="card jobHero">' +
+        '<div class="jhTop"><span class="jhEye">' + title + '</span><span class="livePill"><i></i>Live</span></div>' +
+        '<div class="jhName">' + esc(s.name) + (isJob ? '<span class="jtag">' + esc(s.dept || 'GTC') + '</span>' : '') + '</div>' +
+        '<div class="jhSub">' + (s.arrLoc ? '📍 ' + esc(s.arrLoc) + ' · ' : '') + 'since ' + esc(s.arrText) + '</div>' +
+        '<div class="jhTime"><span class="jhBig" data-since="' + s.arrMs + '">' + clockDur(Date.now() - s.arrMs) + '</span>' +
+          '<span class="jhSub" data-mh="' + s.arrMs + '|' + s.count + '">' + (s.type === 'Dump' ? '' : 'on site · ') + s.count + ' crew · ' + mh + ' man-hrs</span></div>' +
+        flagHtml(s.check, s.reviewed) +
+        '<div class="jhLbl">' + (s.type === 'Dump' ? 'Who went to the dump' : 'Crew on this ' + typeWord(s.type)) + ' <span>· tap to change</span></div>' + heroChips + '</div>';
+      var done = dr.done || '';
+      var leave = '<div class="card leaveCard">' +
+        '<div class="lcTitle">' + (s.type === 'Dump' ? 'Ending the dump run' : 'Before you leave') + '</div>' +
+        (isJob ? '<div class="lcLbl">Job finished? <span class="req">*</span></div><input type="hidden" id="lvDone" value="' + done + '">' +
+          '<div class="seg2" id="lvDoneSeg"><button type="button" data-v="Y" class="' + (done === 'Y' ? 'sel y' : '') + '" onclick="pickDone(' + s.row + ',\'Y\')">✓ Yes, done</button>' +
+          '<button type="button" data-v="N" class="' + (done === 'N' ? 'sel n' : '') + '" onclick="pickDone(' + s.row + ',\'N\')">Not yet</button></div>' +
+          '<div class="reqNote' + (done ? ' hide' : '') + '" id="lvDoneNote">Required before you can leave</div>' +
+          '<div class="lcNote' + (done === 'N' ? '' : ' hide') + '" id="lvNotYet">The job stays open for a return trip.</div>' +
+          (state.canDept ? deptHtml('lvDept', s.dept) : '') + treatHtml('lvTreat', s.treat, s.dept) +
+          '<div class="two steps">' + stepper('lvLoader', 'Loader hrs', dr.loader != null ? dr.loader : s.loader, s.row) + stepper('lvLift', 'Lift hrs', dr.lift != null ? dr.lift : s.lift, s.row) + '</div>' : '') +
+        (s.type === 'Dump' ? '<div class="lcLbl">Charge this dump run to</div>' + chargeHtml('lv', s.charge, s.chargeSplit) : '') +
+        '<div class="lcLbl">Notes <span class="opt">(optional)</span></div><input type="text" id="lvNotes" value="' + esc(dr.notes != null ? dr.notes : s.notes) + '" placeholder="e.g. reschedule for bucket" oninput="draftSet(' + s.row + ',\'notes\',this.value)">' +
+        '<button class="big out leaveBtn" id="lvBtn" onclick="doLeave(' + s.row + ')"' + (isJob && !done ? ' disabled' : '') + '>' + (s.type === 'Indirect' ? 'Stop indirect time' : s.type === 'Dump' ? 'End dump run' : 'Leave job') + '</button>' +
         (s.type !== 'Dump' && !side ?
-          '<div class="editor" style="margin-top:14px"><div class="name">Dump run while the crew stays here?</div>' +
-          '<div class="muted">Check who\'s going to the dump. Their time is taken off this ' + typeWord(s.type) + ' and charged to the job(s) you pick when the run ends.</div>' +
-          allCrewChips('sdcrew', function () { return false; }) +
-          '<button class="small" style="margin-top:8px" onclick="doSideDump()">Start Dump Run</button></div>' : '');
+          '<button class="ghostBtn" onclick="sideOpen=!sideOpen;renderStop()">🚛 Dump run' + (sideOpen ? ' ▴' : '') + '</button>' +
+          (sideOpen ? '<div class="sideBox"><div class="muted">Check who\'s going to the dump. Their time comes off this ' + typeWord(s.type) + ' and is charged to the job(s) you pick when the run ends.</div>' +
+            allCrewChips('sdcrew', function () { return false; }) +
+            '<button class="small" style="margin-top:8px" onclick="doSideDump()">Start dump run</button></div>' : '') : '') +
+        '</div>';
+      c.innerHTML = hero + leave;
       chargeSum('lv');
       renderSide();
       return;
     }
+    c.className = 'card punch nextCard';
     renderSide();
     var on = onClock();
     if (stopCrewSel === null) stopCrewSel = on.slice();
@@ -1507,35 +1667,45 @@ if ('serviceWorker' in navigator) {
   }
 
   function renderStops() {
-    var list = state.stops;
-    if (!list.length) { $('stopList').innerHTML = '<p class="muted">No jobs yet today.</p>'; return; }
-    var tot = 0, cost = 0;
-    $('stopList').innerHTML = list.map(function (s) {
-      if (s.total !== '') tot += Number(s.total);
-      if (s.cost !== '') cost += Number(s.cost);
+    var list = state.stops, st = $('jStats');
+    var tot = 0, cost = 0, jobsSeen = {};
+    list.forEach(function (s) { if (s.total !== '') tot += Number(s.total); if (s.cost !== '') cost += Number(s.cost); if (s.type === 'Job') jobsSeen[s.name] = 1; });
+    var nJobs = Object.keys(jobsSeen).length;
+    st.innerHTML = list.length ? '<div class="jst"><b>' + tot.toFixed(1) + '</b><span>man-hrs done</span></div>' +
+      '<div class="jst"><b>$' + Math.round(cost).toLocaleString() + '</b><span>labor ' + (state.isToday ? 'today' : 'that day') + '</span></div>' +
+      '<div class="jst"><b>' + nJobs + '</b><span>job' + (nJobs === 1 ? '' : 's') + '</span></div>' : '';
+    st.classList.toggle('hide', !list.length);
+    $('driveLink').classList.toggle('hide', !mainStops().some(function (s) { return !s.open; }));
+    if (!list.length) { $('stopList').innerHTML = '<p class="muted">No jobs yet ' + (state.isToday ? 'today' : 'this day') + '.</p>'; return; }
+    var firstIn = (state.entries || []).filter(function (e) { return e.leader === leader && e.inMs; }).sort(function (a, b) { return a.inMs - b.inMs; })[0];
+    var html = firstIn ? '<div class="ev ev-in"><div class="evl"><b>Clocked in</b><em class="t">' + esc(firstIn.inText) + '</em></div></div>' : '';
+    html += list.map(function (s) {
       var line = s.arrText + (s.leaveText ? ' – ' + s.leaveText : ' – now') + ' · ' + s.count + ' crew';
-      var nums;
-      if (s.open) nums = 'In progress';
+      var nums, right;
+      if (s.open) { nums = ''; right = '<em class="now">now</em>'; }
       else if (s.type === 'Dump') {
         var own = (Number(s.total) || 0) + (s.dumpOut || 0);
-        nums = own.toFixed(2) + ' man-hrs' + (s.side ? '' : ' (incl. drive ' + fmtMin(s.drUsed) + ')') +
-          (s.chargeSplit ? splitNote(s.charge) : s.charge.length ? ' → ' + s.charge.map(function (c) { return esc(c.name) + ' ' + c.pct + '%'; }).join(', ') : '');
+        right = '<em>' + own.toFixed(2) + '</em>';
+        nums = (s.side ? 'side trip' : 'incl. drive ' + fmtMin(s.drUsed)) +
+          (s.chargeSplit ? '<br>' + splitNote(s.charge) : s.charge.length ? ' · → ' + s.charge.map(function (c) { return esc(c.name) + ' ' + c.pct + '%'; }).join(', ') : '');
       } else {
-        nums = 'On site ' + (s.onsite === '' ? '' : Number(s.onsite).toFixed(2)) + ' h × ' + s.count + ' · drive ' + fmtMin(s.drUsed) + (s.drAdj ? ' (adjusted)' : '') +
+        right = '<em>' + (s.total === '' ? '' : Number(s.total).toFixed(2)) + '</em>';
+        nums = (s.onsite === '' ? '' : Number(s.onsite).toFixed(2)) + ' h × ' + s.count + ' · drive ' + fmtMin(s.drUsed) + (s.drAdj ? ' (adjusted)' : '') +
           (s.away ? ' · −' + Number(s.away).toFixed(2) + ' at dump' : '') + (s.dumpIn ? ' · +' + Number(s.dumpIn).toFixed(2) + ' dump' : '') +
-          ' · <b>' + (s.total === '' ? '' : Number(s.total).toFixed(2)) + ' man-hrs</b>' + (s.cost !== '' ? ' · $' + Number(s.cost).toFixed(2) : '');
+          (s.cost !== '' ? ' · $' + Number(s.cost).toFixed(2) : '');
       }
       var equip = (s.loader !== '' && s.loader ? 'Loader ' + s.loader + ' h' : '') + (s.lift !== '' && s.lift ? (s.loader ? ' · ' : '') + 'Lift ' + s.lift + ' h' : '');
-      var pill = s.type === 'Indirect' ? '<span class="pill">indirect</span>' : s.type === 'Dump' ? '<span class="pill">dump' + (s.side ? ' · side trip' : '') + '</span>' : '';
-      return '<div class="row" style="align-items:flex-start"><div class="who"><div class="name">' + esc(s.name) + pill +
-        (s.type === 'Job' ? '<span class="pill">' + esc(s.dept || 'GTC') + '</span>' : '') +
-        (s.done === 'Y' || s.done === 'N' ? '<span class="pill">' + (s.done === 'Y' ? 'done' : 'not done') + '</span>' : '') + '</div>' +
-        '<div class="status"><a href="#" onclick="openStopEditor(' + s.row + ');return false">' + esc(line) + ' · ✎ edit</a></div>' +
-        '<div class="status">' + nums + '</div>' + (equip ? '<div class="status">' + equip + '</div>' : '') +
-        (s.arrLoc ? '<div class="loc">📍 ' + esc(s.arrLoc) + '</div>' : '') + flagHtml(s.check, s.reviewed) +
-        (s.notes ? '<div class="loc">' + esc(s.notes) + '</div>' : '') +
-        (editingStop === s.row ? stopEditor(s) : '') + '</div></div>';
-    }).join('') + '<div class="totals">Total: ' + tot.toFixed(2) + ' man-hrs' + (cost ? ' · $' + cost.toFixed(2) : '') + '</div>';
+      var tags = (s.type === 'Job' ? '<span class="tag">' + esc(s.dept || 'GTC') + '</span>' : s.type === 'Indirect' ? '<span class="tag">indirect</span>' : '<span class="tag">dump' + (s.side ? ' · side' : '') + '</span>') +
+        (s.done === 'Y' ? '<span class="tag ok">✓ finished</span>' : s.done === 'N' ? '<span class="tag no">not finished</span>' : '');
+      var drv = !s.side && s.drUsed ? '<div class="drvLine">🚗 drive ' + fmtMin(s.drUsed) + '</div>' : '';
+      var cls = s.open ? 'ev-now' : s.type === 'Dump' ? 'ev-dump' : s.type === 'Indirect' ? 'ev-ind' : 'ev-job';
+      return drv + '<div class="ev ' + cls + '"><div class="evl"><b>' + esc(s.name) + '</b>' + right + '</div><div class="evt">' + tags + '</div>' +
+        '<div class="evs"><a href="#" onclick="openStopEditor(' + s.row + ');return false">' + esc(line) + ' · ✎ edit</a></div>' +
+        (nums ? '<div class="evs">' + nums + '</div>' : '') + (equip ? '<div class="evs">' + equip + '</div>' : '') +
+        (s.notes ? '<div class="evs note">“' + esc(s.notes) + '”</div>' : '') + flagHtml(s.check, s.reviewed) +
+        (editingStop === s.row ? stopEditor(s) : '') + '</div>';
+    }).join('');
+    $('stopList').innerHTML = '<div class="tl">' + html + '</div>';
     if (editingStop !== null) chargeSum('es');
   }
 
@@ -1559,12 +1729,12 @@ if ('serviceWorker' in navigator) {
     var ms = mainStops();
     var done = ms.filter(function (s) { return !s.open; });
     var c = $('driveCard');
-    if (!done.length) { c.classList.add('hide'); return; }
+    if (!done.length || !driveOpen) { c.classList.add('hide'); return; }
     c.classList.remove('hide');
     var autoTot = ms.reduce(function (a, s) { return a + s.drAuto; }, 0);
     var usedTot = ms.reduce(function (a, s) { return a + s.drUsed; }, 0);
     var adjusted = ms.some(function (s) { return s.drAdj; });
-    c.innerHTML = '<h2>Drive Time <span class="pill">' + fmtMin(autoTot) + ' total</span></h2>' +
+    c.innerHTML = '<h2>Drive time <span class="pill">' + fmtMin(autoTot) + ' total</span><a href="#" class="hdrLink" onclick="toggleDrive();return false">Done</a></h2>' +
       '<p class="muted" style="margin-top:0">Each stop gets the drive to it. The drive back to the yard is split across the jobs by time on each one once the crew clocks out. To move minutes between stops, change them below. The total has to stay the same.</p>' +
       ms.map(function (s) {
         return '<div class="drive-row"><div class="who"><div class="name">' + esc(s.name) + '</div><div class="status">auto ' + fmtMin(s.drAuto) + '</div></div>' +
@@ -1721,13 +1891,14 @@ if ('serviceWorker' in navigator) {
   }
   function doLeave(row) {
     var c = checkedVals('lvcrew'); if (!c.length) { toast('Check at least one crew member.', true); return; }
+    if ($('lvDone') && !$('lvDone').value) { toast('Pick whether the job is finished.', true); return; }
     var info = { crew: c, notes: $('lvNotes').value, done: $('lvDone') ? $('lvDone').value : '' };
     if ($('lvDept')) info.dept = $('lvDept').value;
     var lvS = (state.stops || []).filter(function (x) { return x.row === row; })[0];
     var lt = treatVal('lvTreat', 'lvDept', lvS ? lvS.dept : ''); if (lt !== null) info.treat = lt; delete treatSel.lvTreat;
     if ($('lvLoader')) { info.loader = $('lvLoader').value; info.lift = $('lvLift').value; }
     if ($('lvCharge')) { info.charge = collectCharge('lv'); if (!chargeOk('lv', info.charge)) return; }
-    stopType = 'Job'; stopCrewSel = null;
+    stopType = 'Job'; stopCrewSel = null; delete leaveDrafts[row]; sideOpen = false;
     punch('leaveStop', [leader, row, info], 'Saved');
   }
   function doSideDump() {
@@ -1853,31 +2024,71 @@ if ('serviceWorker' in navigator) {
   function renderSelf() {
     var d = selfData, c = $('selfView'), T = d.totals || { job: 0, dump: 0, ind: 0, other: 0 };
     var hh = function (v) { return (Math.round((v || 0) * 100) / 100).toFixed(2); };
-    var chip = function (cls, label, v) { return v ? '<span class="stp ' + cls + '">' + label + ' ' + hh(v) + '</span>' : ''; };
-    var head = '<div class="card hrsTop"><div class="hh"><div><h2 style="margin:0">' + esc(d.name) + '</h2><div class="status">' + esc(d.label) + '</div></div>' +
-      '<span class="pill">' + (d.isThisWeek ? 'this week' : 'week of ' + esc(d.label.split(' – ')[0])) + '</span></div>' +
-      '<div class="bigTot"><b>' + hh(d.total) + '</b> hrs this week' + (d.ot ? ' <span class="otc">· ' + hh(d.ot) + ' over 40</span>' : '') + '</div>' +
-      '<div class="brk">' + chip('on', 'Jobs', T.job) + chip('lunch', 'Dump', T.dump) + chip('other', 'Indirect', T.ind) + chip('none', 'Drive &amp; other', T.other) + '</div>' +
-      '<div class="two wknav"><button class="small" ' + (d.prev ? 'onclick="openSelf(selfData.name,\'' + d.prev + '\')"' : 'disabled') + '>◀ Earlier week</button>' +
-      '<button class="small" ' + (d.next ? 'onclick="openSelf(selfData.name,\'' + d.next + '\')"' : 'disabled') + '>Later week ▶</button></div>' +
-      (d.open ? '<div class="banner info" style="margin:10px 0 0">A shift you\'re still clocked in on is added once you clock out.</div>' : '') + '</div>';
+    var sf = Number(d.soFar) || 0, now = (Number(d.total) || 0) + sf, lim = 40;
+    var segs = [['#2E8B57', 'Jobs', T.job], ['#D99A00', 'Dump', T.dump], ['#6C8EBF', 'Indirect', T.ind], ['#98A4B0', 'Drive &amp; other', T.other]];
+    var known = segs.reduce(function (a, x) { return a + (x[2] || 0); }, 0), rest = Math.max(0, now - known);
+    var scale = Math.max(lim, now) || lim;
+    var bar = segs.map(function (x) { return x[2] ? '<i style="width:' + (x[2] / scale * 100) + '%;background:' + x[0] + '"></i>' : ''; }).join('') +
+      (rest > 0.01 ? '<i class="todayPart" style="width:' + (rest / scale * 100) + '%"></i>' : '');
+    var otTxt = now >= lim ? '<b class="otc">' + hh(now - lim) + ' h overtime</b>' : hh(lim - now) + ' h to overtime';
+    var head = '<div class="card hrsHero">' +
+      '<div class="hrTop"><div><div class="hrEye">' + (d.isThisWeek ? 'This week' : 'Week of ' + esc(d.label.split(' – ')[0])) + ' · ' + esc(d.name) + '</div>' +
+        '<div class="hrDates">' + esc(d.label) + '</div></div>' +
+        '<div class="wkArrows"><button ' + (d.prev ? 'onclick="openSelf(selfData.name,\'' + d.prev + '\')"' : 'disabled') + ' aria-label="Earlier week">‹</button>' +
+        '<button ' + (d.next ? 'onclick="openSelf(selfData.name,\'' + d.next + '\')"' : 'disabled') + ' aria-label="Later week">›</button></div></div>' +
+      '<div class="hrBigRow"><div><span class="hrBig">' + hh(now) + '</span><span class="hrUnit">hrs</span></div>' +
+        (d.open ? '<div class="hrLive"><span class="livePill on"><i></i>On the clock</span><div>+' + hh(sf) + ' h so far today</div></div>' : '') + '</div>' +
+      '<div class="otBar">' + bar + '<span class="otMark" style="left:' + (lim / scale * 100) + '%"></span></div>' +
+      '<div class="otRow"><span>' + otTxt + '</span><span>' + lim + ' h</span></div>' +
+      '<div class="hrLeg">' + segs.map(function (x) { return x[2] ? '<span><i style="background:' + x[0] + '"></i>' + x[1] + ' ' + hh(x[2]) + '</span>' : ''; }).join('') +
+        (rest > 0.01 ? '<span><i class="todayPart"></i>Today so far ' + hh(rest) + '</span>' : '') + '</div></div>';
+    // Mon–Sun chart
+    var byDay = {}; d.days.forEach(function (x) { byDay[x.day] = x; });
+    var p0 = String(d.start).split('-'), mon = new Date(+p0[0], +p0[1] - 1, +p0[2]);
+    var slots = [], maxH = 8;
+    for (var i = 0; i < 7; i++) {
+      var dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      var key = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+      var x = byDay[key], live = x ? x.rows.reduce(function (a, r) { return a + (Number(r.soFar) || 0); }, 0) : 0;
+      var h = x ? (Number(x.hours) || 0) + live : 0;
+      if (h > maxH) maxH = h;
+      slots.push({ key: key, x: x, h: h, live: live, dow: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i] });
+    }
+    var chart = '<div class="card wkCard"><div class="wkChart">' + slots.map(function (sl) {
+      var x = sl.x, inner = '';
+      if (x && sl.h) {
+        var parts = [['#2E8B57', x.jobHrs], ['#D99A00', x.dumpHrs], ['#6C8EBF', x.indHrs], ['#98A4B0', x.otherHrs]];
+        var k = parts.reduce(function (a, q) { return a + (q[1] || 0); }, 0), left = Math.max(0, sl.h - k);
+        inner = parts.map(function (q) { return q[1] ? '<i style="height:' + (q[1] / sl.h * 100) + '%;background:' + q[0] + '"></i>' : ''; }).join('') +
+          (left > 0.01 ? '<i class="todayPart" style="height:' + (left / sl.h * 100) + '%"></i>' : '');
+      }
+      return '<button class="wd' + (sl.x && sl.h ? '' : ' empty') + '"' + (sl.x && sl.h ? ' onclick="var e=document.getElementById(\'hd-' + sl.key + '\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})"' : ' disabled') + '>' +
+        '<span class="wv">' + (sl.h ? (Math.round(sl.h * 10) / 10) : '') + '</span>' +
+        '<span class="wc" style="height:' + (sl.h ? Math.max(8, sl.h / maxH * 84) : 6) + 'px">' + inner + '</span>' + sl.dow + '</button>';
+    }).join('') + '</div></div>';
     var days = d.days.map(function (x) {
       if (!x.rows.length) return '<div class="card dayCard off"><div class="dh"><b>' + esc(x.label) + '</b><span class="muted">Off</span></div></div>';
+      var live = x.rows.reduce(function (a, r) { return a + (Number(r.soFar) || 0); }, 0), dh = (Number(x.hours) || 0) + live;
       var shifts = x.rows.map(function (r) {
-        return '<div class="shift">' + esc(r.inText) + ' – ' + (r.open ? '<b>still clocked in</b>' : esc(r.outText)) +
+        return '<div class="shift">' + esc(r.inText) + ' – ' + (r.open ? '<b class="liveTxt">now</b>' : esc(r.outText)) +
           (r.lunch ? ' · lunch ' + r.lunch + ' min' : '') + ' · ' + esc(r.leader) + '\'s crew' + (r.edited ? ' <span class="pill">edited</span>' : '') + '</div>';
       }).join('');
+      var parts = [['#2E8B57', x.jobHrs], ['#D99A00', x.dumpHrs], ['#6C8EBF', x.indHrs], ['#98A4B0', x.otherHrs]];
+      var k = parts.reduce(function (a, q) { return a + (q[1] || 0); }, 0), left = Math.max(0, dh - k);
+      var mini = dh ? '<div class="miniBar">' + parts.map(function (q) { return q[1] ? '<i style="width:' + (q[1] / dh * 100) + '%;background:' + q[0] + '"></i>' : ''; }).join('') +
+        (left > 0.01 ? '<i class="todayPart" style="width:' + (left / dh * 100) + '%"></i>' : '') + '</div>' : '';
       var jobs = (x.jobs || []).map(function (j) {
-        var cls = j.type === 'Dump' ? 'lunch' : j.type === 'Indirect' ? 'other' : 'on';
-        return '<div class="jl"><i class="dot ' + cls + '"></i><div class="jn"><div>' + esc(j.name) + (j.dept && j.dept !== 'GTC' ? ' <span class="pill">' + esc(j.dept) + '</span>' : '') + '</div>' +
-          '<div class="status">' + esc(j.from) + ' – ' + (j.open ? 'now' : esc(j.to)) + '</div>' + (j.split ? splitNote(j.charge) : '') + '</div><div class="jh">' + (j.open ? '…' : hh(j.hours)) + '</div></div>';
+        var col = j.type === 'Dump' ? '#D99A00' : j.type === 'Indirect' ? '#6C8EBF' : '#2E8B57';
+        return '<div class="jr"><div class="jrl"><b><i style="background:' + col + '"></i>' + esc(j.name) + (j.dept && j.dept !== 'GTC' ? ' <span class="pill">' + esc(j.dept) + '</span>' : '') + '</b>' +
+          '<small>' + esc(j.from) + ' – ' + (j.open ? 'now' : esc(j.to)) + '</small>' + (j.split ? '<div class="jrNote">' + splitNote(j.charge) + '</div>' : '') + '</div>' +
+          '<em>' + (j.open ? '<span class="liveTxt">now</span>' : hh(j.hours)) + '</em></div>';
       }).join('');
-      var foot = x.otherHrs ? '<div class="jl sub"><i class="dot none"></i><div class="jn">Drive &amp; other</div><div class="jh">' + hh(x.otherHrs) + '</div></div>' : '';
-      return '<div class="card dayCard"><div class="dh"><b>' + esc(x.label) + '</b><span class="dhrs">' + (x.hours ? hh(x.hours) + ' hrs' : '–') + '</span></div>' + shifts +
+      var foot = x.otherHrs ? '<div class="jr"><div class="jrl"><b class="mutedB"><i style="background:#98A4B0"></i>Drive &amp; other</b></div><em class="mutedB">' + hh(x.otherHrs) + '</em></div>' : '';
+      return '<div class="card dayCard" id="hd-' + x.day + '"><div class="dh"><b>' + esc(x.label) + '</b><span class="dhrs">' + (dh ? hh(dh) + ' h' : '–') + (live ? ' <span class="liveTxt">so far</span>' : '') + '</span></div>' + shifts + mini +
         (jobs || foot ? '<div class="jobs">' + jobs + foot + '</div>' : '<div class="muted" style="margin-top:6px">No jobs logged</div>') + '</div>';
     }).join('');
-    c.innerHTML = head + days +
-      '<p class="muted" style="text-align:center">View only. Something wrong? Tell your crew leader or the office.<br>Hours are after lunch is taken out. Drive &amp; other is drive time and anything between jobs.</p>' +
+    c.innerHTML = head + chart + days +
+      '<p class="muted hrsFoot">View only. Something wrong? Tell your crew leader or the office.<br>Hours are after lunch is taken out. Drive &amp; other is drive time and anything between jobs.</p>' +
       (selfBack === 'setup' ? '<button class="big in" onclick="closeSelf(true)">Done</button>' : '');
     c.classList.remove('hide'); renderGuides();
   }
