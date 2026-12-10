@@ -2589,7 +2589,7 @@ if ('serviceWorker' in navigator) {
     }).join('');
     if (planAdding || !plan.length) {
       html += '<div class="plAdd" style="margin-top:10px"><label for="planText">Add jobs <span class="opt">(one per line)</span></label>' +
-        '<textarea id="planText" placeholder="John Smith" oninput="planDraft=this.value">' + esc(planDraft) + '</textarea>' +
+        '<textarea id="planText" placeholder="John Smith&#10;James Wilson&#10;Mary Brown" oninput="planDraft=this.value">' + esc(planDraft) + '</textarea>' +
         (state.canDept ? '<label for="planDept">Department for these jobs</label><select id="planDept" onchange="planDeptDraft=this.value">' + ['GTC', 'PHC', 'Stump'].map(function (d) { return '<option' + (d === planDeptDraft ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select>' : '') +
         '<div class="two" style="margin-top:10px"><button class="big in" onclick="planAdd()">Add to list</button>' +
         (plan.length ? '<button class="big" style="background:#e7eef0;color:var(--deep)" onclick="planAdding=false;planDraft=\'\';renderPlan()">Cancel</button>' : '') + '</div></div>';
