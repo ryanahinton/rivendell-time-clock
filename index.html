@@ -352,6 +352,10 @@ if ('serviceWorker' in navigator) {
   .salBar { display:flex; align-items:center; gap:10px; background:#e8f0fa; border:1px solid #c9dbf0; color:var(--deep); border-radius:16px; padding:10px 10px 10px 14px; margin:0 0 12px; font-size:14px; }
   .salBar div { flex:1; } .salBar button { flex:0 0 auto; width:auto; min-height:0; margin:0; background:var(--deep); color:#fff; border:0; border-radius:12px; padding:9px 12px; font-weight:700; font-size:13px; }
   body.v-clock #mainView > #salBar:not(.hide) { display:flex !important; }
+  body.v-clock #mainView > #salBelow:not(.hide) { display:block !important; }
+  body:not(.v-clock) #salBelow, body:not(.v-clock) #salBar { display:none !important; }
+  .salDivider { display:flex; align-items:center; gap:12px; margin:26px 4px 14px; color:#5B6670; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  .salDivider::before, .salDivider::after { content:''; flex:1; height:2px; background:#d3dce6; border-radius:2px; }
   /* PTO / holiday card */
   .toList { margin-top:12px; }
   .toItem { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-top:1px solid #edf1f5; font-size:14px; }
@@ -2534,13 +2538,31 @@ if ('serviceWorker' in navigator) {
 
 
   /* ================= Salary week (salaried staff: Salary Setup tab) ================= */
-  var salShown = false, salData = null, salEdit = null;
+  var salShown = false, salData = null, salEdit = null, salInline = false;
+  /** Production managers: the salary week sits under their crew clock (Clock tab), not on its own screen. */
+  function salProd() { var me = salMe(); return me && salCfg(me).prod ? me : ''; }
+  function salBelowEl() {
+    var el = $('salBelow');
+    if (!el) { el = document.createElement('div'); el.id = 'salBelow'; el.className = 'hide'; $('mainView').appendChild(el); }
+    return el;
+  }
+  function salInlineLoad(weekOf) {
+    var me = salProd(), el = salBelowEl();
+    if (!me || leader !== me) { el.classList.add('hide'); return; }
+    salInline = true;
+    GSR().withSuccessHandler(function (d) { if (!salInline) return; salLoad(d); })
+      .withFailureHandler(function (e) { if (isNetErr(e)) return; toast((e && e.message) || String(e), true); })
+      .salaryWeek(withTok([leader])[0], weekOf || '', '');
+  }
+  function salGo(wk) { if (salInline) salInlineLoad(wk); else openSalary(wk); }
   function salCfg(n) { var low = String(n || '').toLowerCase(); return ((state && state.salary) || []).filter(function (x) { return x.name.toLowerCase() === low; })[0] || null; }
   /** The signed-in person if they're salaried: the manager/owner/office login, otherwise the crew leader signed in on this phone. */
   function salMe() { var me = (state && state.approver) || leader; return me && salCfg(me) ? salCfg(me).name : ''; }
   function salClose() { salShown = false; var v = $('salView'); if (v) { v.classList.add('hide'); v.innerHTML = ''; } }
   function openSalary(weekOf) {
     var me = salMe(); if (!me) return;
+    if (salProd()) { crewClock(); return; }
+    salInline = false;
     leaveOverlays(); salShown = true; setView('home');
     $('setup').classList.add('hide'); $('mainView').classList.add('hide'); $('homeHelp').classList.add('hide'); $('newEmpCard').classList.add('hide');
     ['otBanner', 'forgotBanner', 'pastBanner'].forEach(function (id) { if ($(id)) $(id).classList.add('hide'); });
@@ -2582,12 +2604,12 @@ if ('serviceWorker' in navigator) {
       (ind > ci + 0.004 ? '<br>' + f(ind) + ' h indirect logged. Time past 40 h doesn\'t count against you, but the details are saved.' : '');
   }
   function renderSalary() {
-    var d = salData, e = salEdit, c = $('salView'), cfg = d.cfg, n = salCounts();
+    var d = salData, e = salEdit, c = salInline ? salBelowEl() : $('salView'), cfg = d.cfg, n = salCounts();
     var f1 = function (v) { return String(Math.round(v * 10) / 10); };
     var stL = [['full', 'Full'], ['half', '½ day'], ['off', 'Off'], ['hol', 'Holiday'], ['pto', 'PTO']];
-    var html = '<div class="card hrsHero salHero"><div class="hrTop"><div><div class="hrEye">Salary week · ' + esc(d.name) + '</div><div class="hrDates">' + esc(d.label) + '</div></div>' +
-      '<div class="wkArrows"><button ' + (d.prev ? 'onclick="openSalary(\'' + d.prev + '\')"' : 'disabled') + ' aria-label="Earlier week">‹</button>' +
-      '<button ' + (d.next ? 'onclick="openSalary(\'' + d.next + '\')"' : 'disabled') + ' aria-label="Later week">›</button></div></div>' +
+    var html = (salInline ? '<div class="salDivider">Salary week</div>' : '') + '<div class="card hrsHero salHero"><div class="hrTop"><div><div class="hrEye">Salary week · ' + esc(d.name) + '</div><div class="hrDates">' + esc(d.label) + '</div></div>' +
+      '<div class="wkArrows"><button ' + (d.prev ? 'onclick="salGo(\'' + d.prev + '\')"' : 'disabled') + ' aria-label="Earlier week">‹</button>' +
+      '<button ' + (d.next ? 'onclick="salGo(\'' + d.next + '\')"' : 'disabled') + ' aria-label="Later week">›</button></div></div>' +
       '<div class="hrBigRow"><div><span class="hrBig">' + f1(n.worked) + '</span><span class="hrUnit">day' + (n.worked === 1 ? '' : 's') + ' worked</span></div></div>' +
       '<div class="salChips">' + (n.hol ? '<span>Holiday ' + n.hol + ' d</span>' : '') + (n.pto ? '<span>PTO ' + n.pto + ' d</span>' : '') +
         '<span>Standard ' + cfg.days + ' days</span>' +
@@ -2625,7 +2647,7 @@ if ('serviceWorker' in navigator) {
     }
     html += '<div class="card"><div class="salBtns"><button class="big save" onclick="salSave(false)">Save</button><button class="big submit" onclick="salSave(true)">' + (/^Submitted/.test(d.status) ? 'Resubmit week' : 'Submit week') + '</button></div>' +
       '<p class="muted" style="margin:10px 0 0">Submit at the end of the week. You can fix it and resubmit until payroll is finalized.</p>' +
-      '<button class="salLink" onclick="crewClock()">Crew time clock (clock in &amp; out) ›</button></div>';
+      (salInline ? '' : '<button class="salLink" onclick="crewClock()">Crew time clock (clock in &amp; out) ›</button>') + '</div>';
     c.innerHTML = html; c.classList.remove('hide');
     salTotals();
   }
@@ -2643,20 +2665,20 @@ if ('serviceWorker' in navigator) {
   /** From the salary week into the regular crew clock-in / clock-out screen. */
   function crewClock() {
     var me = salMe();
-    salClose(); setView('clock');
+    leaveOverlays(); salClose(); setView('clock');
     if (!leader && state && state.approver) {
       showSetup(); runMine();
       var tries = 0; (function wait() {          // once the crew screen has loaded for them, show its clock-in page
-        if (leader === me && state) { setView('clock'); showCrewScreen(false); renderNav(); return; }
+        if (leader === me && state) { setView('clock'); showCrewScreen(false); renderNav(); salInlineLoad(); return; }
         if (++tries < 60) setTimeout(wait, 150);
       })();
       return;
     }
-    showCrewScreen(false); renderNav();
+    showCrewScreen(false); renderNav(); salInlineLoad();
   }
   function salBar() {
     var b = $('salBar'); if (!b) return;
-    var me = salMe(), on = !!(me && leader && (leader === me || !(state && state.approver)));
+    var me = salMe(), on = !!(me && !salProd() && leader && (leader === me || !(state && state.approver)));
     b.classList.toggle('hide', !on); if (!on) return;
     b.innerHTML = '<div><b>Salary week</b><br><small>Days worked, PTO and holiday</small></div><button onclick="openSalary()">Open ›</button>';
   }
@@ -2728,10 +2750,12 @@ if ('serviceWorker' in navigator) {
   function tabHome() { var was = leaveOverlays(); setView('home'); showCrewScreen(was); }
   function tabClock(force) {
     var sm = salMe();
-    if (!force && sm && (!leader || leader === sm || !(state && state.approver))) { openSalary(); return; }   // salaried: Clock = salary week
+    if (!force && sm && salProd() && (!leader || leader === sm)) { crewClock(); return; }                      // production managers: crew clock on top, salary week below
+    if (!force && sm && (!leader || leader === sm || !(state && state.approver))) { openSalary(); return; }   // other salaried staff: Clock = salary week
     var was = leaveOverlays();
     if (!leader) { setView('home'); showCrewScreen(was); toast('Pick the crew leader first.'); return; }
     setView('clock'); showCrewScreen(was);
+    if (salProd() && leader === salProd()) salInlineLoad();
   }
   function tabFlags() { var was = leaveOverlays(); setView('flags'); renderApprovals(); window.scrollTo(0, 0); if (typeof quietRefresh === 'function') quietRefresh(); }
   function tabMgr() { leaveOverlays(); setView('home'); openMgr(); renderNav(); }
@@ -2757,7 +2781,7 @@ if ('serviceWorker' in navigator) {
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Jobs'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home';
     }
-    try { salBar(); } catch (e) {}
+    try { salBar(); var sbw = $('salBelow'); if (sbw && !(salProd() && leader === salProd())) sbw.classList.add('hide'); } catch (e) {}
     var act = inMgr ? 'tMgr' : salShown ? 'tClock' : selfShown ? 'tHours' : view === 'flags' ? 'tFlags' : view === 'clock' ? 'tClock' : 'tHome';
     document.body.classList.toggle('compactHdr', act !== 'tHome');
     ['tHome', 'tHours', 'tMgr', 'tClock', 'tFlags', 'tYard', 'tMore'].forEach(function (id) { $(id).classList.toggle('on', id === act); if (id === act) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); });
