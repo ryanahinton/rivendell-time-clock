@@ -663,9 +663,9 @@ if ('serviceWorker' in navigator) {
     <select id="leaderSelect" onchange="pinPrep()"></select>
     <div id="pinBox" class="hide">
       <label id="pinLabel" for="pinInput">PIN</label>
-      <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 numbers">
+      <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="4 numbers">
       <div id="pin2Row" class="hide"><label for="pinInput2">Type the same PIN again</label>
-        <input id="pinInput2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 numbers"></div>
+        <input id="pinInput2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="4 numbers"></div>
       <p id="pinHelp" class="muted"></p>
     </div>
     <button class="big in" onclick="saveLeader()">Continue</button>
@@ -782,6 +782,16 @@ if ('serviceWorker' in navigator) {
     if (typeof a0 !== 'string' || !a0 || a0.indexOf('\u0001') > -1) return args;
     return [a0 + '\u0001' + (localStorage.getItem('rte_pin_' + a0) || '')].concat(args.slice(1));
   }
+  /** "Go" / Enter on the phone keyboard in a PIN box works the same as tapping Continue. */
+  function pinGo(e) {
+    if (e.key !== 'Enter' && e.keyCode !== 13) return;
+    e.preventDefault();
+    var two = $('pinInput2'), twoOn = two && two.offsetParent !== null;
+    if (e.target.id === 'pinInput' && twoOn && !two.value) { two.focus(); return; }   // making a new PIN: go to the second box
+    try { e.target.blur(); } catch (x) {}
+    saveLeader();
+  }
+  document.addEventListener('keydown', function (e) { if (e.target && (e.target.id === 'pinInput' || e.target.id === 'pinInput2')) pinGo(e); });
   function isPinErr(e) { return /PIN_(SETUP|WRONG)/.test(String((e && e.message) || e || '')); }
   function isNotLead(e) { return /NOT_LEAD/.test(String((e && e.message) || e || '')); }
   /** This name isn't marked as a crew leader (App Settings column C): back to the sign-in screen on "Check my hours". */
