@@ -303,6 +303,17 @@ if ('serviceWorker' in navigator) {
   .mMe b { display:block; font-size:18px; font-weight:800; letter-spacing:-.01em; }
   .mMe small { display:block; font-size:13px; color:rgba(255,255,255,.72); margin-top:2px; }
   .mSec { font-size:13px; font-weight:700; color:#6A7884; padding:18px 6px 8px; }
+  .mJobsHelp { background:linear-gradient(135deg,#14243a,#244a75); color:#fff; border-radius:18px; padding:16px 16px 14px; margin:0 0 16px; box-shadow:0 6px 18px rgba(20,36,58,.18); }
+  .mJobsHelp h3 { margin:0; font-size:20px; letter-spacing:-.01em; color:#fff; }
+  .mJobsHelp .sub { font-size:13px; opacity:.75; margin-top:2px; }
+  .mJobsHelp .jr { display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-size:14px; line-height:1.35; }
+  .mJobsHelp .jr b { display:block; font-size:15px; }
+  .mJobsHelp .jr span.n { flex:0 0 28px; height:28px; border-radius:9px; background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; }
+  .mJobsHelp button.mine { display:block; margin:14px 0 0; width:100%; min-height:48px; background:#fff; color:var(--deep); border:0; border-radius:14px; padding:12px; font-weight:800; font-size:16px; }
+  .mRunBar { display:flex; align-items:center; gap:10px; background:#e8f0fa; border:1px solid #c9dbf0; color:var(--deep); border-radius:16px; padding:10px 10px 10px 14px; margin:0 0 12px; }
+  .mRunBar div { flex:1; min-width:0; font-size:15px; line-height:1.25; }
+  .mRunBar small { display:block; font-size:12.5px; color:#4b5d73; margin-top:2px; }
+  .mRunBar button { flex:0 0 auto; width:auto; min-height:0; margin:0; background:var(--deep); color:#fff; border:0; border-radius:12px; padding:9px 12px; font-weight:700; font-size:13px; }
   .mGroup { background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 1px 2px rgba(14,32,51,.05); }
   .mRow { display:flex; align-items:center; gap:14px; width:100%; min-height:60px; margin:0; padding:10px 14px; background:none; border:0; border-radius:0; position:relative;
     color:var(--deep); text-align:left; text-decoration:none; font:inherit; box-sizing:border-box; }
@@ -720,6 +731,7 @@ if ('serviceWorker' in navigator) {
 
   <div id="setup" class="card hide">
     <div id="ownerBox" class="hide"></div>
+    <div id="mgrJobsHelp" class="mJobsHelp hide"></div>
     <div class="seg" style="margin-bottom:10px"><button id="modeLead" onclick="setMode('lead')">I'm the crew leader</button><button id="modeSelf" onclick="setMode('self')">Check my hours</button></div>
     <h2 id="setupTitle">Who's running the crew?</h2>
     <label for="leaderSelect" id="setupLabel">Crew leader</label>
@@ -742,6 +754,7 @@ if ('serviceWorker' in navigator) {
 
   <div id="mainView" class="hide">
     <!-- Home: who is on the clock (tap for the Clock page) -->
+    <div id="mgrRunBar" class="mRunBar hide"></div>
     <div class="card" id="crewNow" onclick="tabClock()"></div>
     <!-- Clock In & Out page -->
     <div class="card" id="clockCard">
@@ -910,19 +923,42 @@ if ('serviceWorker' in navigator) {
     st.parentNode.insertBefore(h, st);
     $('siDate').textContent = $('dateLabel').textContent;
   }
+  /** Owners/managers/office: the Jobs tab explains it can log your own jobs or add/fix any crew leader's jobs. */
+  function mgrJobsHelp() {
+    var h = $('mgrJobsHelp'); if (!h) return;
+    var me = state && state.approver; h.classList.toggle('hide', !me); if (!me) return;
+    h.innerHTML = '<h3>Jobs</h3><div class="sub">Manager access · no PIN needed</div>' +
+      '<div class="jr"><span class="n">1</span><div><b>Log your own jobs</b>Clock in, arrive at jobs, dump runs and indirect time, just like a crew leader.</div></div>' +
+      '<div class="jr"><span class="n">2</span><div><b>Add or fix any crew leader\'s jobs</b>Pick their name below to fill in missing jobs or fix times, crew and departments.</div></div>' +
+      '<div class="jr"><span class="n">\u270e</span><div>Every change you make is flagged with your name.</div></div>' +
+      '<button class="mine" onclick="runMine()">Log my own jobs</button>';
+  }
+  function runMine() {
+    var me = state && state.approver, s = $('leaderSelect'); if (!me || !s) return;
+    if (![].some.call(s.options, function (o) { return o.value === me || o.text === me; })) { var o = document.createElement('option'); o.text = me; s.add(o); }
+    s.value = me; pinMode = 'manager'; showPinBox(); saveLeader();
+  }
+  function mgrRunBar() {
+    var rb = $('mgrRunBar'); if (!rb) return;
+    var me = state && state.approver, show = !!(me && leader); rb.classList.toggle('hide', !show); if (!show) return;
+    rb.innerHTML = (leader === me ? '<div><b>Your own jobs</b><small>Tap Switch crew to add or fix any crew leader\'s jobs</small></div>'
+      : '<div><b>Editing ' + esc(leader) + '\'s jobs</b><small>Manager access · changes are flagged with your name</small></div>') +
+      '<button onclick="goHome()">Switch crew</button>';
+  }
   function setupTexts() {
     var mgr = !!(state && state.approver);
     try { signinHero(); } catch (e) {}
     $('modeLead').parentNode.classList.add('hide');
-    $('setupTitle').textContent = mgr ? 'Run a crew' : 'Welcome';
-    $('setupLabel').textContent = mgr ? 'Crew leader or crew member (any name)' : 'Your name';
-    $('setupNote').innerHTML = mgr ? 'Pick whose crew to run on this phone. No PIN needed with manager access.'
+    try { mgrJobsHelp(); } catch (e) {}
+    $('setupTitle').textContent = mgr ? 'Or pick a crew leader' : 'Welcome';
+    $('setupLabel').textContent = mgr ? 'Whose jobs? (any crew leader or crew member)' : 'Your name';
+    $('setupNote').innerHTML = mgr ? 'Pick a name to add or edit that crew\'s jobs. Tap <b>Switch crew</b> anytime to change.'
       : 'Pick your name and enter your PIN. This phone remembers you next time.';
   }
   function staffLogin(v, pin, create) {
     busy(true, 'Logging in…');
     GSR().withSuccessHandler(function (r) {
-      localStorage.setItem('rte_mgr', r.token); localStorage.setItem('rte_pin_' + v, pin); pendingName = '';
+      localStorage.setItem('rte_mgr', r.token); localStorage.setItem('rte_pin_' + v, pin); pendingName = ''; try { $('leaderSelect').value = ''; $('pinBox').classList.add('hide'); pinMode = ''; } catch (x) {}
       GSR().withSuccessHandler(function (st) { busy(false); load(st); tabMgr(); toast('Logged in as ' + r.name); })
         .withFailureHandler(function (e) { busy(false); toast((e && e.message) || String(e), true); }).getState('', '');
     }).withFailureHandler(function (e) {
@@ -935,7 +971,7 @@ if ('serviceWorker' in navigator) {
   function fillNames(pick) {
     var names = setupNames();
     if (pick && names.indexOf(pick) < 0) pick = '';
-    $('leaderSelect').innerHTML = '<option value="">Select your name…</option>' + names.map(function (n) {
+    $('leaderSelect').innerHTML = '<option value="">' + (state && state.approver ? 'Select a crew leader…' : 'Select your name…') + '</option>' + names.map(function (n) {
       return '<option' + (n === pick ? ' selected' : '') + '>' + esc(n) + '</option>';
     }).join('');
   }
@@ -2270,11 +2306,11 @@ if ('serviceWorker' in navigator) {
   function showSetup() {
     var wasSetup = !$('setup').classList.contains('hide');
     $('modeLead').className = setupMode === 'lead' ? 'on' : ''; $('modeSelf').className = setupMode === 'self' ? 'on' : '';
-    $('setupLabel').textContent = setupMode === 'self' ? 'Your name' : (state && state.approver ? 'Crew leader or crew member (any name)' : 'Crew leader');
+    $('setupLabel').textContent = setupMode === 'self' ? 'Your name' : (state && state.approver ? 'Whose jobs? (any crew leader or crew member)' : 'Crew leader');
     $('mainView').classList.add('hide'); $('setup').classList.remove('hide'); $('leaderLabel').textContent = '';
     setupTexts(); memberMode();
     if (wasSetup && $('leaderSelect').options.length > 1) return;      // don't wipe a PIN being typed
-    fillNames(pendingName || leader);
+    fillNames(state && state.approver ? '' : (pendingName || leader));
     pinPrep();
   }
   /** After a name is picked: ask for the PIN, or to create one the first time. */
@@ -2283,6 +2319,7 @@ if ('serviceWorker' in navigator) {
     $('pinInput').value = ''; $('pinInput2').value = '';
     if (!v) { $('pinBox').classList.add('hide'); pinMode = ''; return; }
     pinMode = state && state.approver ? 'manager' : (localStorage.getItem('rte_ps_' + v) || 'enter'); showPinBox();
+    if (state && state.approver) return;          // manager access: never ask for a PIN to run a crew (their own included)
     GSR().withSuccessHandler(function (r) {
       var m = r.manager ? 'manager' : r.hasPin ? 'enter' : 'create';
       if (!r.manager) try { localStorage.setItem('rte_ps_' + v, m); } catch (e) {}
@@ -2488,7 +2525,8 @@ if ('serviceWorker' in navigator) {
     var mgrRole = !!state.approver, inMgr = document.body.classList.contains('mgr');
     $('tHours').classList.toggle('hide', mgrRole); $('tYard').classList.toggle('hide', mgrRole);
     $('tMgr').classList.toggle('hide', !mgrRole); $('tFlags').classList.toggle('hide', !mgrRole);
-    var homeKind = mgrRole ? 'home' : 'jobs';      // crew leaders: this tab is their job log, so it's called Jobs
+    var homeKind = 'jobs';                          // everyone: this tab is the job log (managers can log their own or any crew's)
+    try { mgrRunBar(); } catch (e) {}
     if ($('tHome').getAttribute('data-kind') !== homeKind) {
       $('tHome').setAttribute('data-kind', homeKind);
       $('tHome').innerHTML = homeKind === 'jobs'
