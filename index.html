@@ -310,6 +310,55 @@ if ('serviceWorker' in navigator) {
   .mJobsHelp .jr b { display:block; font-size:15px; }
   .mJobsHelp .jr span.n { flex:0 0 28px; height:28px; border-radius:9px; background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; }
   .mJobsHelp button.mine { display:block; margin:14px 0 0; width:100%; min-height:48px; background:#fff; color:var(--deep); border:0; border-radius:14px; padding:12px; font-weight:800; font-size:16px; }
+  /* Salary week (salaried staff) */
+  .salHero .hrBig { font-size:52px; }
+  .salChips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .salChips span { font-size:12.5px; font-weight:700; padding:5px 10px; border-radius:999px; background:#eef2f7; color:#33475e; }
+  .salChips span.ok { background:#e3f3ea; color:#1E7B4A; } .salChips span.warn { background:var(--warnbg); color:var(--warn); }
+  .salQuick { display:flex; gap:8px; margin-top:12px; }
+  .salQuick button { flex:1; min-height:40px; margin:0; padding:8px; border-radius:12px; border:1px solid #C9D6E4; background:#fff; color:var(--deep); font-weight:700; font-size:14px; }
+  .sDay { padding:12px 0; border-top:1px solid #edf1f5; }
+  .sDay:first-child { border-top:0; padding-top:2px; }
+  .sDh { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .sDh b { font-size:16px; color:var(--deep); } .sDh small { font-size:12.5px; color:#5B6670; }
+  .sSeg { display:flex; gap:4px; background:#eef2f7; border-radius:12px; padding:3px; }
+  .sSeg + .sSeg { margin-top:6px; }
+  .sSeg button { flex:1; min-height:34px; margin:0; padding:4px 2px; border:0; border-radius:9px; background:transparent; color:#4b5d73; font-size:13px; font-weight:700; }
+  .sSeg button.on { background:#fff; color:var(--deep); box-shadow:0 1px 3px rgba(14,32,51,.15); }
+  .sSeg button.on.st-full { background:#1E7B4A; color:#fff; } .sSeg button.on.st-half { background:#5aa77c; color:#fff; }
+  .sSeg button.on.st-hol { background:#6C5CE7; color:#fff; } .sSeg button.on.st-pto { background:#2F6DAA; color:#fff; }
+  .sLoc button { font-size:12.5px; }
+  .sNote { font-size:12.5px; color:var(--warn); margin-top:6px; }
+  .salCard h3 { margin:0 0 4px; font-size:18px; color:var(--deep); }
+  .salCard .muted { margin:0 0 10px; }
+  .sRow2 { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:15px; padding:6px 0; }
+  .sRow2 select { width:auto; min-width:96px; margin:0; }
+  .sInd { border:1px solid #e3e9f0; border-radius:14px; padding:10px; margin-top:10px; }
+  .sInd.miss { border-color:#E8B54A; background:#FFFBEF; }
+  .sIndTop { display:flex; justify-content:space-between; gap:8px; font-size:14px; }
+  .sIndTop b { color:var(--deep); } .sIndTop span { color:#5B6670; white-space:nowrap; }
+  .sIndGrid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+  .sIndGrid select, .sIndGrid input, .sInd input.det { margin:0; min-height:38px; font-size:14px; padding:6px 8px; }
+  .sInd input.det { width:100%; margin-top:6px; box-sizing:border-box; }
+  .sInd .rm { background:none; border:0; color:var(--stop); font-weight:700; font-size:13px; padding:4px 0 0; min-height:0; margin:0; width:auto; }
+  .sAddInd { margin-top:10px; width:100%; min-height:42px; border:1px dashed #9db3cc; background:#f6f9fc; color:var(--dark); border-radius:12px; font-weight:700; font-size:14px; }
+  .sCount { margin-top:12px; background:#f1f5fa; border-radius:14px; padding:12px; font-size:14px; color:#33475e; line-height:1.45; }
+  .sCount b.sBig { display:block; font-size:22px; color:var(--deep); }
+  .salBtns { display:grid; grid-template-columns:1fr 1.4fr; gap:8px; }
+  .salBtns button { margin:0; }
+  .salBtns .save { background:#e7eef0; color:var(--deep); }
+  .salBtns .submit { background:var(--deep); color:#fff; }
+  .salLink { display:block; width:100%; margin:10px 0 0; min-height:46px; border:1px solid #C9D6E4; background:#fff; color:var(--deep); border-radius:14px; font-weight:700; font-size:15px; }
+  .salBar { display:flex; align-items:center; gap:10px; background:#e8f0fa; border:1px solid #c9dbf0; color:var(--deep); border-radius:16px; padding:10px 10px 10px 14px; margin:0 0 12px; font-size:14px; }
+  .salBar div { flex:1; } .salBar button { flex:0 0 auto; width:auto; min-height:0; margin:0; background:var(--deep); color:#fff; border:0; border-radius:12px; padding:9px 12px; font-weight:700; font-size:13px; }
+  body.v-clock #mainView > #salBar:not(.hide) { display:flex !important; }
+  /* PTO / holiday card */
+  .toList { margin-top:12px; }
+  .toItem { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-top:1px solid #edf1f5; font-size:14px; }
+  .toItem b { color:var(--deep); } .toItem small { display:block; color:#5B6670; font-size:12.5px; }
+  .toItem button { width:auto; min-height:0; margin:0; padding:6px 10px; border-radius:10px; border:1px solid #f0c9c4; background:#fff; color:var(--stop); font-size:12.5px; font-weight:700; }
+  .toHead { display:flex; justify-content:space-between; align-items:center; margin-top:16px; }
+  .toHead b { font-size:15px; color:var(--deep); }
   .mRunBar { display:flex; align-items:center; gap:10px; background:#e8f0fa; border:1px solid #c9dbf0; color:var(--deep); border-radius:16px; padding:10px 10px 10px 14px; margin:0 0 12px; }
   .mRunBar div { flex:1; min-width:0; font-size:15px; line-height:1.25; }
   .mRunBar small { display:block; font-size:12.5px; color:#4b5d73; margin-top:2px; }
@@ -751,11 +800,13 @@ if ('serviceWorker' in navigator) {
   <div id="newEmpCard" class="card hide"></div>
   <div id="homeHelp" class="card hide"></div>
   <div id="selfView" class="hide"></div>
+  <div id="salView" class="hide"></div>
 
   <div id="mainView" class="hide">
     <!-- Home: who is on the clock (tap for the Clock page) -->
+    <div id="salBar" class="salBar hide"></div>
     <div id="mgrRunBar" class="mRunBar hide"></div>
-    <div class="card" id="crewNow" onclick="tabClock()"></div>
+    <div class="card" id="crewNow" onclick="tabClock(1)"></div>
     <!-- Clock In & Out page -->
     <div class="card" id="clockCard">
       <h2><span id="crewTitle">Today's Crew</span> <button class="small punch" onclick="togglePicker()">+ Add</button></h2>
@@ -912,7 +963,7 @@ if ('serviceWorker' in navigator) {
   function whoKind(n) {
     var low = String(n || '').toLowerCase(), L = (state && state.leads) || [];
     if (((state && state.staff) || []).some(function (x) { return x.toLowerCase() === low; })) return 'mgr';
-    if (!L.length || L.indexOf(n) > -1) return 'lead';
+    if (!L.length || L.indexOf(n) > -1 || salCfg(n)) return 'lead';           // salaried staff get the crew screen + salary week
     return 'self';
   }
   function signinHero() {
@@ -2482,6 +2533,179 @@ if ('serviceWorker' in navigator) {
   }
 
 
+  /* ================= Salary week (salaried staff: Salary Setup tab) ================= */
+  var salShown = false, salData = null, salEdit = null;
+  function salCfg(n) { var low = String(n || '').toLowerCase(); return ((state && state.salary) || []).filter(function (x) { return x.name.toLowerCase() === low; })[0] || null; }
+  /** The signed-in person if they're salaried: the manager/owner/office login, otherwise the crew leader signed in on this phone. */
+  function salMe() { var me = (state && state.approver) || leader; return me && salCfg(me) ? salCfg(me).name : ''; }
+  function salClose() { salShown = false; var v = $('salView'); if (v) { v.classList.add('hide'); v.innerHTML = ''; } }
+  function openSalary(weekOf) {
+    var me = salMe(); if (!me) return;
+    leaveOverlays(); salShown = true; setView('home');
+    $('setup').classList.add('hide'); $('mainView').classList.add('hide'); $('homeHelp').classList.add('hide'); $('newEmpCard').classList.add('hide');
+    ['otBanner', 'forgotBanner', 'pastBanner'].forEach(function (id) { if ($(id)) $(id).classList.add('hide'); });
+    renderNav(); busy(true, 'Loading…');
+    GSR().withSuccessHandler(function (d) { busy(false); salLoad(d); window.scrollTo(0, 0); })
+      .withFailureHandler(function (e) {
+        busy(false); toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true);
+        if (!salData) { salClose(); tabHome(); }
+      }).salaryWeek(withTok([leader || me])[0], weekOf || '', '');
+  }
+  function salLoad(d) {
+    salData = d;
+    salEdit = { days: d.days.map(function (x) { return { st: x.st, loc: x.loc, man: x.man || 0 }; }), dept: d.dept,
+                ind: d.ind.map(function (q) { return { k: q.k, src: q.src, day: q.day, label: q.label, when: q.when, hrs: q.hrs, code: q.code, area: q.area, det: q.det }; }) };
+    renderSalary();
+  }
+  function salSet(i, k, v) { salEdit.days[i][k] = v; if (k === 'st') salEdit.days[i].man = 1; renderSalary(); }
+  function salFill(n) {
+    salEdit.days.forEach(function (x, i) { if (x.st === 'hol' || x.st === 'pto') return; x.st = i < n ? 'full' : 'off'; x.loc = x.loc || salData.cfg.loc; });
+    renderSalary();
+  }
+  function salInd(i, k, v) { salEdit.ind[i][k] = k === 'hrs' ? Math.max(0, Math.min(24, Number(v) || 0)) : v; if (k !== 'det' && k !== 'hrs') renderSalary(); else salTotals(); }
+  function salAddInd() {
+    var t = (state && state.today) || salData.start, day = t >= salData.start && t <= salData.end ? t : salData.start;
+    salEdit.ind.push({ k: 'm' + Date.now().toString(36), src: 'manual', day: day, label: 'Added by hand', when: '', hrs: 1, code: '', area: '', det: '' });
+    renderSalary();
+  }
+  function salDelInd(i) { salEdit.ind.splice(i, 1); renderSalary(); }
+  function salCounts() {
+    var c = { worked: 0, hol: 0, pto: 0 };
+    salEdit.days.forEach(function (x) { if (x.st === 'full') c.worked += 1; else if (x.st === 'half') c.worked += 0.5; else if (x.st === 'hol') c.hol++; else if (x.st === 'pto') c.pto++; });
+    return c;
+  }
+  function salTotals() {
+    var el = $('sCount'); if (!el || !salData.cfg.prod) return;
+    var dir = Number(salData.direct.total) || 0, ind = salEdit.ind.reduce(function (t, q) { return t + (Number(q.hrs) || 0); }, 0);
+    var cd = Math.min(40, dir), ci = Math.min(ind, Math.max(0, 40 - cd)), f = function (v) { return (Math.round(v * 100) / 100).toFixed(2); };
+    el.innerHTML = '<b class="sBig">' + f(cd + ci) + ' h counted</b>' + f(cd) + ' direct + ' + f(ci) + ' indirect' +
+      (ind > ci + 0.004 ? '<br>' + f(ind) + ' h indirect logged. Time past 40 h doesn\'t count against you, but the details are saved.' : '');
+  }
+  function renderSalary() {
+    var d = salData, e = salEdit, c = $('salView'), cfg = d.cfg, n = salCounts();
+    var f1 = function (v) { return String(Math.round(v * 10) / 10); };
+    var stL = [['full', 'Full'], ['half', '½ day'], ['off', 'Off'], ['hol', 'Holiday'], ['pto', 'PTO']];
+    var html = '<div class="card hrsHero salHero"><div class="hrTop"><div><div class="hrEye">Salary week · ' + esc(d.name) + '</div><div class="hrDates">' + esc(d.label) + '</div></div>' +
+      '<div class="wkArrows"><button ' + (d.prev ? 'onclick="openSalary(\'' + d.prev + '\')"' : 'disabled') + ' aria-label="Earlier week">‹</button>' +
+      '<button ' + (d.next ? 'onclick="openSalary(\'' + d.next + '\')"' : 'disabled') + ' aria-label="Later week">›</button></div></div>' +
+      '<div class="hrBigRow"><div><span class="hrBig">' + f1(n.worked) + '</span><span class="hrUnit">day' + (n.worked === 1 ? '' : 's') + ' worked</span></div></div>' +
+      '<div class="salChips">' + (n.hol ? '<span>Holiday ' + n.hol + ' d</span>' : '') + (n.pto ? '<span>PTO ' + n.pto + ' d</span>' : '') +
+        '<span>Standard ' + cfg.days + ' days</span>' +
+        (/^Submitted/.test(d.status) ? '<span class="ok">✓ ' + esc(d.status) + (d.savedAt ? ' ' + esc(d.savedAt) : '') + '</span>' : '<span class="warn">' + (d.status === 'Draft' ? 'Draft saved, not submitted' : 'Not submitted yet') + '</span>') + '</div>' +
+      (cfg.prod ? '' : '<div class="salQuick"><button onclick="salFill(4)">4-day week</button><button onclick="salFill(5)">5-day week</button></div>') + '</div>';
+    html += '<div class="card">' + d.days.map(function (x, i) {
+      var s = e.days[i], worked = s.st === 'full' || s.st === 'half';
+      return '<div class="sDay"><div class="sDh"><b>' + esc(x.label) + '</b><small>' + (cfg.prod ? (x.live ? 'on the clock now' + (x.clk ? ' · ' + x.clk.toFixed(2) + ' h' : '') : x.clk ? x.clk.toFixed(2) + ' h clocked' : (x.future ? '' : 'not clocked')) : '') + '</small></div>' +
+        '<div class="sSeg">' + stL.map(function (o) { return '<button class="st-' + o[0] + (s.st === o[0] ? ' on' : '') + '" onclick="salSet(' + i + ',\'st\',\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('') + '</div>' +
+        (worked ? '<div class="sSeg sLoc">' + d.locs.map(function (L) { return '<button class="' + (s.loc === L ? 'on' : '') + '" onclick="salSet(' + i + ',\'loc\',\'' + L + '\')">' + (L === 'Split' ? 'Split AF/SLC' : L) + '</button>'; }).join('') + '</div>' : '') +
+        (x.off ? '<div class="sNote">Entered as time off: ' + esc(x.off) + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+    if (cfg.prod) {
+      var dayOpts = function (sel) { return d.days.map(function (x) { return '<option value="' + x.d + '"' + (x.d === sel ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join(''); };
+      var opt = function (list, sel, ph) { return '<option value="">' + ph + '</option>' + list.map(function (v) { return '<option' + (v === sel ? ' selected' : '') + '>' + v + '</option>'; }).join(''); };
+      html += '<div class="card salCard"><h3>Hours from the time clock</h3><p class="muted">Days above fill in from your clock-ins (6+ hours = full day). Change any day if it\'s wrong.</p>' +
+        '<div class="sRow2"><span>Direct (production)</span><b>' + d.direct.total.toFixed(2) + ' h</b></div>' +
+        '<div class="sRow2" style="font-size:13.5px;color:#5B6670"><span>GTC ' + d.direct.GTC.toFixed(2) + ' h · PHC ' + d.direct.PHC.toFixed(2) + ' h</span></div>' +
+        '<div class="sRow2"><span>Your hours go to</span><select onchange="salEdit.dept=this.value">' + ['GTC', 'PHC'].map(function (v) { return '<option' + (e.dept === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></div>' +
+        '<h3 style="margin-top:14px">Indirect time</h3><p class="muted">Code each one (Fleet, Office, Sales, GTC or PHC), pick the area and say what you did.</p>' +
+        (e.ind.length ? '' : '<p class="muted">No indirect time this week.</p>') +
+        e.ind.map(function (q, i) {
+          var miss = !q.code || !q.area || !String(q.det || '').trim();
+          return '<div class="sInd' + (miss ? ' miss' : '') + '">' +
+            (q.src === 'manual'
+              ? '<div class="sIndGrid"><select onchange="salInd(' + i + ',\'day\',this.value)">' + dayOpts(q.day) + '</select><input type="number" inputmode="decimal" step="0.25" min="0" max="24" value="' + q.hrs + '" oninput="salInd(' + i + ',\'hrs\',this.value)" placeholder="Hours"></div>'
+              : '<div class="sIndTop"><b>' + esc(q.label) + '</b><span>' + esc((d.days.filter(function (x) { return x.d === q.day; })[0] || {}).label || '') + ' · ' + Number(q.hrs).toFixed(2) + ' h</span></div>' + (q.when ? '<div class="sIndTop"><span>' + esc(q.when) + '</span></div>' : '')) +
+            '<div class="sIndGrid"><select onchange="salInd(' + i + ',\'code\',this.value)">' + opt(d.codes, q.code, 'Code…') + '</select>' +
+            '<select onchange="salInd(' + i + ',\'area\',this.value)">' + opt(d.locs, q.area, 'Area…') + '</select></div>' +
+            '<input class="det" type="text" maxlength="300" value="' + esc(q.det || '') + '" oninput="salInd(' + i + ',\'det\',this.value)" placeholder="Details: what was the time for?">' +
+            (q.src === 'manual' ? '<button class="rm" onclick="salDelInd(' + i + ')">Remove</button>' : '') + '</div>';
+        }).join('') +
+        '<button class="sAddInd" onclick="salAddInd()">+ Add indirect time not on the clock</button>' +
+        '<div class="sCount" id="sCount"></div></div>';
+    }
+    html += '<div class="card"><div class="salBtns"><button class="big save" onclick="salSave(false)">Save</button><button class="big submit" onclick="salSave(true)">' + (/^Submitted/.test(d.status) ? 'Resubmit week' : 'Submit week') + '</button></div>' +
+      '<p class="muted" style="margin:10px 0 0">Submit at the end of the week. You can fix it and resubmit until payroll is finalized.</p>' +
+      '<button class="salLink" onclick="crewClock()">Crew time clock (clock in &amp; out) ›</button></div>';
+    c.innerHTML = html; c.classList.remove('hide');
+    salTotals();
+  }
+  function salSave(submit) {
+    if (submit && salData.cfg.prod) {
+      var miss = salEdit.ind.filter(function (q) { return !q.code || !q.area || !String(q.det || '').trim(); }).length;
+      if (miss) { toast('Fill in the code, area and details for every indirect entry (' + miss + ' left).', true); return; }
+    }
+    if (navigator.onLine === false) { toast('No signal right now. Try again when you have service.', true); return; }
+    busy(true, submit ? 'Submitting…' : 'Saving…');
+    GSR().withSuccessHandler(function (d) { busy(false); salLoad(d); toast(submit ? 'Week submitted.' : 'Saved.'); })
+      .withFailureHandler(function (e) { busy(false); toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true); })
+      .saveSalaryWeek(withTok([leader || salMe()])[0], salData.start, { days: salEdit.days, dept: salEdit.dept, ind: salEdit.ind }, !!submit, '');
+  }
+  /** From the salary week into the regular crew clock-in / clock-out screen. */
+  function crewClock() {
+    var me = salMe();
+    salClose(); setView('clock');
+    if (!leader && state && state.approver) {
+      showSetup(); runMine();
+      var tries = 0; (function wait() {          // once the crew screen has loaded for them, show its clock-in page
+        if (leader === me && state) { setView('clock'); showCrewScreen(false); renderNav(); return; }
+        if (++tries < 60) setTimeout(wait, 150);
+      })();
+      return;
+    }
+    showCrewScreen(false); renderNav();
+  }
+  function salBar() {
+    var b = $('salBar'); if (!b) return;
+    var me = salMe(), on = !!(me && leader && (leader === me || !(state && state.approver)));
+    b.classList.toggle('hide', !on); if (!on) return;
+    b.innerHTML = '<div><b>Salary week</b><br><small>Days worked, PTO and holiday</small></div><button onclick="openSalary()">Open ›</button>';
+  }
+
+  /* ================= PTO / holiday pay (crew leaders and up, for any employee) ================= */
+  var toData = null;
+  function openTimeOff(weekOf) {
+    closeMore();
+    busy(true, 'Loading…');
+    GSR().withSuccessHandler(function (r) { busy(false); toData = r; renderTimeOff(); })
+      .withFailureHandler(function (e) { busy(false); toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true); })
+      .listTimeOff(withTok([leader || ''])[0], weekOf || '');
+  }
+  function renderTimeOff(keep) {
+    var r = toData, c = $('newEmpCard');
+    var prev = keep || {};
+    var t = (state && state.today) || '';
+    c.innerHTML = '<h2>PTO / holiday pay</h2><p class="muted">Add paid time off or holiday pay for any employee. It goes on that week\'s payroll.</p>' +
+      '<label for="toName">Employee</label><select id="toName"><option value="">Select an employee…</option>' + r.names.map(function (n) { return '<option' + (n === prev.name ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' +
+      '<div class="two"><div><label for="toDay">Date</label><input type="date" id="toDay" value="' + esc(prev.day || t) + '"></div>' +
+      '<div><label for="toType">Type</label><select id="toType"><option' + (prev.type === 'Holiday' ? '' : ' selected') + '>PTO</option><option' + (prev.type === 'Holiday' ? ' selected' : '') + '>Holiday</option></select></div></div>' +
+      '<div class="two"><div><label for="toHrs">Hours</label><input type="number" id="toHrs" inputmode="decimal" step="0.5" min="0.5" max="24" value="' + esc(prev.hours || 8) + '"></div>' +
+      '<div><label for="toNote">Note (optional)</label><input type="text" id="toNote" maxlength="200" value=""></div></div>' +
+      '<div class="two"><button class="big in" onclick="saveTimeOff()">Add</button><button class="big" style="background:#e7eef0;color:var(--deep)" onclick="$(\'newEmpCard\').classList.add(\'hide\')">Close</button></div>' +
+      '<div class="toHead"><b>Week of ' + esc(r.label) + '</b><span class="wkArrows"><button onclick="openTimeOff(\'' + r.prev + '\')" aria-label="Earlier week">‹</button><button onclick="openTimeOff(\'' + r.next + '\')" aria-label="Later week">›</button></span></div>' +
+      '<div class="toList">' + (r.list.length ? r.list.map(function (x) {
+        return '<div class="toItem"><div><b>' + esc(x.name) + '</b> · ' + esc(x.type) + ' ' + x.hours + ' h<small>' + esc(x.dayLabel) + (x.note ? ' · ' + esc(x.note) : '') + ' · added by ' + esc(x.by) + '</small></div>' +
+          (x.canDel ? '<button onclick="delTimeOff(\'' + esc(x.id) + '\')">Remove</button>' : '') + '</div>';
+      }).join('') : '<p class="muted">Nothing entered for this week.</p>') + '</div>';
+    c.classList.remove('hide'); window.scrollTo(0, 0);
+  }
+  function saveTimeOff() {
+    var name = $('toName').value, day = $('toDay').value, type = $('toType').value, hrs = $('toHrs').value, note = $('toNote').value;
+    if (!name) { toast('Pick the employee.', true); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) { toast('Pick the date.', true); return; }
+    if (!(Number(hrs) > 0 && Number(hrs) <= 24)) { toast('Enter the hours (up to 24).', true); return; }
+    if (navigator.onLine === false) { toast('No signal right now. Try again when you have service.', true); return; }
+    busy(true, 'Adding…');
+    GSR().withSuccessHandler(function (r) { busy(false); toData = r; renderTimeOff({ type: type, hours: hrs, day: day }); toast('Added ' + type + ' for ' + name + '.'); })
+      .withFailureHandler(function (e) { busy(false); toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true); })
+      .addTimeOff(withTok([leader || ''])[0], name, day, type, Number(hrs), note);
+  }
+  function delTimeOff(id) {
+    busy(true, 'Removing…');
+    GSR().withSuccessHandler(function (r) { busy(false); toData = r; renderTimeOff(); toast('Removed.'); })
+      .withFailureHandler(function (e) { busy(false); toast((e && e.message) || String(e), true); })
+      .deleteTimeOff(withTok([leader || ''])[0], id, toData.start);
+  }
+
   /* ================= Bottom bar: Home · (Hours | Manager) · Clock · (Yard | Flags) · More ================= */
   var view = 'home', autoViewFor = null;
   function setView(v) {
@@ -2491,6 +2715,7 @@ if ('serviceWorker' in navigator) {
     var was = document.body.classList.contains('mgr') || selfShown;
     if (document.body.classList.contains('mgr')) { document.body.classList.remove('mgr'); mgrEditing = null; mgrAdding = false; pay = null; }
     if (selfShown) { selfShown = false; $('selfView').classList.add('hide'); $('selfView').innerHTML = ''; localStorage.removeItem('rte_self'); }
+    if (salShown) { salClose(); was = true; }
     closeMore();
     return was;
   }
@@ -2501,7 +2726,9 @@ if ('serviceWorker' in navigator) {
     window.scrollTo(0, 0);
   }
   function tabHome() { var was = leaveOverlays(); setView('home'); showCrewScreen(was); }
-  function tabClock() {
+  function tabClock(force) {
+    var sm = salMe();
+    if (!force && sm && (!leader || leader === sm || !(state && state.approver))) { openSalary(); return; }   // salaried: Clock = salary week
     var was = leaveOverlays();
     if (!leader) { setView('home'); showCrewScreen(was); toast('Pick the crew leader first.'); return; }
     setView('clock'); showCrewScreen(was);
@@ -2530,7 +2757,8 @@ if ('serviceWorker' in navigator) {
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Jobs'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home';
     }
-    var act = inMgr ? 'tMgr' : selfShown ? 'tHours' : view === 'flags' ? 'tFlags' : view === 'clock' ? 'tClock' : 'tHome';
+    try { salBar(); } catch (e) {}
+    var act = inMgr ? 'tMgr' : salShown ? 'tClock' : selfShown ? 'tHours' : view === 'flags' ? 'tFlags' : view === 'clock' ? 'tClock' : 'tHome';
     document.body.classList.toggle('compactHdr', act !== 'tHome');
     ['tHome', 'tHours', 'tMgr', 'tClock', 'tFlags', 'tYard', 'tMore'].forEach(function (id) { $(id).classList.toggle('on', id === act); if (id === act) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); });
     var n = (state.pending || []).length, bd = $('flagBadge');
@@ -2750,7 +2978,8 @@ if ('serviceWorker' in navigator) {
       miRow('clock', 'violet', 'My hours', 'Your week, day by day, and past weeks', 'closeMore();leaveOverlays();openSelf(state.approver);renderNav()') + '</div>';
     if (leader || mgrRole) html += '<div class="mSec">People</div><div class="mGroup">' +
       miRow('add', 'green', 'Add new employee', 'Shows on the sign-in list right away', 'closeMore();openNewEmp()') +
-      miRow('pen', 'amber', 'Fix a name', 'Correct a typo everywhere', 'closeMore();openFixName()') + '</div>';
+      miRow('pen', 'amber', 'Fix a name', 'Correct a typo everywhere', 'closeMore();openFixName()') +
+      miRow('clock', 'teal', 'PTO / holiday pay', 'Add paid time off for any employee', 'openTimeOff()') + '</div>';
     var guides = (mgrRole ? ['manager', 'leader', 'member'] : leader ? ['leader', 'member'] : ['member']).concat(['calc']);
     html += '<div class="mSec">Guides</div><div class="mGroup">' + guides.map(function (k) {
       return miRow(k === 'calc' ? 'clock' : 'book', k === 'calc' ? 'teal' : 'blue', esc({ manager: 'Manager guide', leader: 'Crew leader guide', member: 'Crew member guide', calc: 'How hours are calculated' }[k]), '', '', GUIDES[k][1]);
