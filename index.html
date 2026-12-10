@@ -382,6 +382,19 @@ if ('serviceWorker' in navigator) {
   #stopCard.flash { box-shadow:0 0 0 3px #2F6DAA; transition:box-shadow .3s; }
   .nsBack.plan span { color:var(--dark); }
   .mCount { display:inline-block; min-width:20px; height:20px; padding:0 6px; margin-left:6px; border-radius:10px; background:#D9443A; color:#fff; font-size:12px; font-weight:800; line-height:20px; text-align:center; vertical-align:2px; box-sizing:border-box; }
+  .lrAskBtn { display:block; width:100%; margin:14px 0 4px; min-height:44px; border:1px solid #C9D6E4; background:#fff; color:var(--dark); border-radius:14px; font-weight:700; font-size:14.5px; }
+  .lrCard b { font-size:16px; color:var(--deep); } .lrCard p { margin:6px 0 10px; color:#4b5d73; font-size:14px; line-height:1.4; }
+  .lrCard.ok { background:#e9f6ef; border:1px solid #bfe3cd; } .lrCard.wait { background:#FFF8E6; border:1px solid #F0D58A; } .lrCard.ask { border:2px solid #2F6DAA; }
+  .lrChk { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:700; color:var(--deep); margin:4px 0 12px; }
+  .lrChk input { width:22px; height:22px; margin:0; }
+  .lrNote { text-align:center; margin:10px 0 0; }
+  .lrItem { padding:12px 0; border-top:1px solid #edf1f5; }
+  .lrItem b { font-size:16px; color:var(--deep); } .lrItem small { display:block; color:#5B6670; font-size:12.5px; margin-top:2px; }
+  .lrBtns { display:flex; gap:8px; margin-top:10px; }
+  .lrBtns button { flex:1; min-height:42px; margin:0; border-radius:12px; font-weight:700; font-size:14.5px; }
+  .lrBtns .lrNo { background:#fff; color:var(--stop); border:1px solid #f0c9c4; } .lrBtns .lrYes { background:var(--deep); color:#fff; border:0; }
+  .lrConf { margin-top:10px; padding:12px; border-radius:14px; } .lrConf.ok { background:#e9f6ef; } .lrConf.no { background:#fdeeee; }
+  .lrConf p { margin:0 0 10px; font-size:15px; }
   .mRunBar { display:flex; align-items:center; gap:10px; background:#e8f0fa; border:1px solid #c9dbf0; color:var(--deep); border-radius:16px; padding:10px 10px 10px 14px; margin:0 0 12px; }
   .mRunBar div { flex:1; min-width:0; font-size:15px; line-height:1.25; }
   .mRunBar small { display:block; font-size:12.5px; color:#4b5d73; margin-top:2px; }
@@ -1601,6 +1614,7 @@ if ('serviceWorker' in navigator) {
   }
   function loadState(s) {
     state = s;
+    try { lrNotify(); } catch (e) {}
     // Office "reset" (App Settings F2): wipe this phone's saved leader and crews once.
     if (s.reset && localStorage.getItem('rte_reset') !== s.reset) {
       Object.keys(localStorage).filter(function (k) { return k.indexOf('rte_') === 0 && k !== 'rte_queue'; }).forEach(function (k) { localStorage.removeItem(k); });
@@ -2550,6 +2564,7 @@ if ('serviceWorker' in navigator) {
         (jobs || foot ? '<div class="jobs">' + jobs + foot + '</div>' : '<div class="muted" style="margin-top:6px">No jobs logged</div>') + '</div>';
     }).join('');
     c.innerHTML = head + chart + days +
+      leadReqHtml(d) +
       '<p class="muted hrsFoot">View only. Something wrong? Tell your crew leader or the office.<br>Hours are after lunch is taken out. Drive &amp; other is drive time and anything between jobs.</p>' +
       (selfBack === 'setup' ? '<p class="mOut">' + esc(d.name) + ' · <a href="#" onclick="memberLogout();return false">Not you? Log out</a></p>' : '');
     c.classList.remove('hide'); renderGuides(); memberMode();
@@ -2624,6 +2639,113 @@ if ('serviceWorker' in navigator) {
     var c = $('stopCard'); if (!c) return;
     c.scrollIntoView({ behavior: 'smooth', block: 'start' });
     c.classList.add('flash'); setTimeout(function () { c.classList.remove('flash'); }, 1600);
+  }
+
+  /* ================= Crew leader access: crew members request, managers approve or deny ================= */
+  var lrAsk = false;
+  function leadReqHtml(d) {
+    if (selfBack !== 'setup' || !d) return '';
+    var r = d.leadReq, nm = esc(d.name);
+    if (d.isLead || (r && r.status === 'Approved')) return '<div class="card lrCard ok"><b>✓ You have crew leader access</b><p>' + (r && r.by ? 'Approved by ' + esc(r.by) + '. ' : '') + 'You can clock in a crew and log jobs.</p><button class="big in" onclick="memberToLead()">Open the crew screen</button></div>';
+    if (r && r.status === 'Pending') return '<div class="card lrCard wait"><b>⏳ Crew leader access requested</b><p>Sent ' + esc(r.at) + '. A manager will approve or deny it. Check back here.</p></div>';
+    if (lrAsk) return '<div class="card lrCard ask"><b>Request crew leader access?</b><p>Only ask if a manager wants you to run a crew. A manager has to approve it before anything changes.</p>' +
+      '<label class="lrChk"><input type="checkbox" id="lrOk" onchange="$(\'lrSend\').disabled=!this.checked"> I\'ve been asked to run a crew</label>' +
+      '<label for="lrNote">Who asked you? <span class="opt">(optional)</span></label><input type="text" id="lrNote" maxlength="200" placeholder="e.g. Chandler">' +
+      '<div class="two"><button class="big in" id="lrSend" disabled onclick="sendLeadReq()">Send request</button><button class="big" style="background:#e7eef0;color:var(--deep)" onclick="lrAsk=false;renderSelf()">Cancel</button></div></div>';
+    return (r && r.status === 'Denied' ? '<p class="muted lrNote">Your last request was not approved' + (r.by ? ' (' + esc(r.by) + (r.when ? ', ' + esc(r.when) : '') + ')' : '') + '.</p>' : '') +
+      '<button class="lrAskBtn" onclick="lrAsk=true;renderSelf();setTimeout(function(){var c=document.querySelector(\'.lrCard.ask\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'center\'})},50)">Request crew leader access</button>';
+  }
+  function sendLeadReq() {
+    if (!$('lrOk') || !$('lrOk').checked) { toast('Check the box first.', true); return; }
+    if (navigator.onLine === false) { toast('No signal right now. Try again when you have service.', true); return; }
+    var nm = selfData && selfData.name; if (!nm) return;
+    busy(true, 'Sending…');
+    GSR().withSuccessHandler(function (r) { busy(false); lrAsk = false; selfData.leadReq = r; renderSelf(); toast('Request sent to the managers.'); })
+      .withFailureHandler(function (e) { busy(false); toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)).replace(/^.*?:\s*(?=You)/, ''), true); })
+      .requestLead(withTok([nm])[0], $('lrNote').value || '');
+  }
+  /** Approved: sign in as a crew leader with the PIN already on this phone. */
+  function memberToLead() {
+    var nm = selfData && selfData.name, pin = nm ? localStorage.getItem('rte_pin_' + nm) : '';
+    localStorage.removeItem('rte_self'); selfShown = false; $('selfView').classList.add('hide'); $('selfView').innerHTML = '';
+    setupMode = 'lead'; showSetup(); setMode('lead');
+    if (state) state.leads = (state.leads || []).concat([nm]);
+    fillNames(nm); $('leaderSelect').value = nm;
+    if (pin) { pinMode = 'enter'; showPinBox(); $('pinInput').value = pin; saveLeader(); } else { pinPrep(); toast('Enter your PIN to open the crew screen.'); }
+  }
+  /* --- managers --- */
+  var lrConfirm = null;
+  function leadReqCount() { return ((state && state.leadReqs) || []).length; }
+  function lrNotify() {
+    if (!(state && state.approver)) return;
+    var ids = (state.leadReqs || []).map(function (x) { return x.id; }), seen = (localStorage.getItem('rte_lrseen') || '').split(',');
+    var fresh = (state.leadReqs || []).filter(function (x) { return seen.indexOf(x.id) === -1; });
+    if (fresh.length) setTimeout(function () { toast(fresh.map(function (x) { return x.name; }).join(', ') + (fresh.length > 1 ? ' are' : ' is') + ' asking for crew leader access. See More.'); }, 1200);
+    try { localStorage.setItem('rte_lrseen', ids.join(',')); } catch (e) {}
+  }
+  function openLeadReqs() {
+    closeMore(); lrConfirm = null;
+    busy(true, 'Loading…');
+    GSR().withSuccessHandler(function (list) { busy(false); state.leadReqs = list; renderLeadReqs(); renderNav(); })
+      .withFailureHandler(function (e) { busy(false); toast((e && e.message) || String(e), true); }).leadRequests();
+  }
+  function renderLeadReqs() {
+    var c = $('newEmpCard'), list = state.leadReqs || [];
+    var html = '<h2>Crew leader requests</h2><p class="muted">Crew members asking to run a crew. Approving lets them clock in crews and log jobs (App Settings column C).</p>';
+    if (!list.length) html += '<p class="muted">No requests waiting.</p>';
+    html += list.map(function (x, i) {
+      var conf = lrConfirm && lrConfirm.id === x.id;
+      return '<div class="lrItem"><div><b>' + esc(x.name) + '</b><small>Asked ' + esc(x.at) + (x.note ? ' · "' + esc(x.note) + '"' : '') + '</small></div>' +
+        (conf ? '<div class="lrConf ' + (lrConfirm.ok ? 'ok' : 'no') + '"><p>' + (lrConfirm.ok ? 'Make <b>' + esc(x.name) + '</b> a crew leader?' : 'Deny <b>' + esc(x.name) + '</b>\'s request?') + '</p>' +
+            '<div class="two"><button class="big ' + (lrConfirm.ok ? 'in' : 'out') + '" onclick="decideLeadGo(\'' + esc(x.id) + '\',' + (lrConfirm.ok ? 'true' : 'false') + ')">' + (lrConfirm.ok ? 'Yes, approve' : 'Yes, deny') + '</button>' +
+            '<button class="big" style="background:#e7eef0;color:var(--deep)" onclick="lrConfirm=null;renderLeadReqs()">Cancel</button></div></div>'
+          : '<div class="lrBtns"><button class="lrNo" onclick="lrConfirm={id:\'' + esc(x.id) + '\',ok:false};renderLeadReqs()">Deny</button><button class="lrYes" onclick="lrConfirm={id:\'' + esc(x.id) + '\',ok:true};renderLeadReqs()">Approve…</button></div>') + '</div>';
+    }).join('');
+    html += '<button class="big" style="background:#e7eef0;color:var(--deep);margin-top:12px" onclick="$(\'newEmpCard\').classList.add(\'hide\')">Close</button>';
+    c.innerHTML = html; c.classList.remove('hide'); window.scrollTo(0, 0);
+  }
+  function decideLeadGo(id, ok) {
+    busy(true, ok ? 'Approving…' : 'Saving…');
+    GSR().withSuccessHandler(function (r) {
+      busy(false); lrConfirm = null; state.leadReqs = r.list;
+      if (ok && state.leads && state.leads.indexOf(r.name) === -1) state.leads.push(r.name);
+      renderLeadReqs(); renderNav(); toast(ok ? r.name + ' is now a crew leader.' : 'Request denied.');
+    }).withFailureHandler(function (e) { busy(false); lrConfirm = null; toast((e && e.message) || String(e), true); openLeadReqs(); }).decideLead(id, !!ok);
+  }
+
+  /* ================= Remove a former employee (managers only) ================= */
+  var rmPick = '', rmConfirm = false;
+  function openRemoveEmp() { closeMore(); rmPick = ''; rmConfirm = false; renderRemoveEmp(); }
+  function renderRemoveEmp() {
+    var c = $('newEmpCard'), staff = ((state && state.staff) || []).map(function (x) { return x.toLowerCase(); });
+    var names = ((state && state.roster) || []).filter(function (n) { return staff.indexOf(n.toLowerCase()) === -1; }).slice().sort(function (a, b) { return a.localeCompare(b); });
+    var html = '<h2>Remove a former employee</h2><p class="muted">Takes them off the sign-in and crew lists, PINs, the Payroll Roster and Salary Setup. Their past hours and jobs stay in the records.</p>';
+    if (!rmConfirm) {
+      html += '<label for="rmName">Employee</label><select id="rmName" onchange="rmPick=this.value;rmCheck()"><option value="">Select an employee…</option>' +
+        names.map(function (n) { return '<option' + (n === rmPick ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' +
+        '<label class="lrChk" style="margin-top:12px"><input type="checkbox" id="rmOk" onchange="rmCheck()"> They no longer work for Rivendell</label>' +
+        '<div class="two"><button class="big out" id="rmGo" disabled onclick="rmConfirm=true;renderRemoveEmp()">Remove…</button>' +
+        '<button class="big" style="background:#e7eef0;color:var(--deep)" onclick="$(\'newEmpCard\').classList.add(\'hide\')">Cancel</button></div>' +
+        '<p class="muted" style="margin-top:10px">Owners, managers and office (the Approvers list) can\'t be removed here.</p>';
+    } else {
+      html += '<div class="lrConf no"><p>Remove <b>' + esc(rmPick) + '</b> from the app and payroll? This can\'t be undone from the app.</p>' +
+        '<div class="two"><button class="big out" onclick="removeEmpGo()">Yes, remove ' + esc(rmPick.split(' ')[0]) + '</button>' +
+        '<button class="big" style="background:#e7eef0;color:var(--deep)" onclick="rmConfirm=false;renderRemoveEmp()">Cancel</button></div></div>';
+    }
+    c.innerHTML = html; c.classList.remove('hide'); window.scrollTo(0, 0);
+  }
+  function rmCheck() { var b = $('rmGo'); if (b) b.disabled = !(rmPick && $('rmOk') && $('rmOk').checked); }
+  function removeEmpGo() {
+    if (!rmPick) return;
+    if (navigator.onLine === false) { toast('No signal right now. Try again when you have service.', true); return; }
+    busy(true, 'Removing…');
+    GSR().withSuccessHandler(function (r) {
+      busy(false); rmConfirm = false; rmPick = '';
+      if (state && r.roster) { state.roster = r.roster; state.leads = r.leads; }
+      $('newEmpCard').classList.add('hide');
+      toast(r.name + ' removed (' + r.removed.join(', ') + ').');
+    }).withFailureHandler(function (e) { busy(false); rmConfirm = false; renderRemoveEmp(); toast((e && e.message) || String(e), true); })
+      .removeEmployee(rmPick);
   }
 
   /* ================= Salary week (salaried staff: Salary Setup tab) ================= */
@@ -2876,7 +2998,8 @@ if ('serviceWorker' in navigator) {
     ['tHome', 'tHours', 'tMgr', 'tClock', 'tFlags', 'tYard', 'tMore'].forEach(function (id) { $(id).classList.toggle('on', id === act); if (id === act) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); });
     var n = (state.pending || []).length, bd = $('flagBadge');
     bd.textContent = n > 99 ? '99+' : n; bd.classList.toggle('hide', !n);
-    var mb = $('moreBadge'); if (mb) { mb.textContent = n > 99 ? '99+' : n; mb.classList.toggle('hide', !(n && mgrRole)); }
+    var nm2 = n + (mgrRole ? leadReqCount() : 0);
+    var mb = $('moreBadge'); if (mb) { mb.textContent = nm2 > 99 ? '99+' : nm2; mb.classList.toggle('hide', !(nm2 && mgrRole)); }
     $('tMore').setAttribute('aria-label', 'More' + (n && mgrRole ? ', ' + n + ' flags to review' : ''));
   }
   /** Home: a quick "who's on the clock" card that opens the Clock page. */
@@ -3067,6 +3190,7 @@ if ('serviceWorker' in navigator) {
   var TREE_LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjI1NiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9IiMxQTJCNDAiIGQ9Ik0yMzQuNyA0NzguMyBDMjMyLjcgNDc2LjEgMjMyLjMgNDYyIDIzNC4xIDQ1NCBDMjM0LjYgNDUxLjUgMjM1LjUgNDQzLjQgMjM2IDQzNiBDMjM2LjUgNDI4LjYgMjM3LjQgNDIwLjIgMjM3LjkgNDE3LjUgQzIzOS4yIDQxMC43IDIzOS4zIDMzNC41IDIzOCAzMjkuOCBDMjM2LjEgMzIzLjIgMjMzLjQgMzIyIDIyMC42IDMyMiBDMjEzLjIgMzIyIDIwOCAzMjIuNSAyMDUuMSAzMjMuNiBDMjAwLjIgMzI1LjMgMTk3IDMyNC45IDE5Mi45IDMyMS45IEMxODguOSAzMTkuMSAxODQuMSAzMTkuNSAxNzYuNyAzMjMuNCBDMTY4LjUgMzI3LjggMTYzLjkgMzI4LjcgMTYxLjcgMzI2LjYgQzE1OS43IDMyNC41IDE2MC40IDMyMi42IDE2My42IDMyMS4xIEMxNjcuNyAzMTkuMyAxNzggMzA5LjcgMTc4IDMwNy44IEMxNzggMzAzLjQgMTcwLjYgMzAyLjkgMTYwLjUgMzA2LjYgQzE1Ni43IDMwOCAxNTAuMiAzMTAuMiAxNDYuMiAzMTEuNSBDMTQyLjIgMzEyLjggMTM3LjUgMzE0LjcgMTM1LjcgMzE1LjggQzEzNCAzMTYuOSAxMzEgMzE4LjEgMTI5LjIgMzE4LjUgQzEyNC45IDMxOS40IDEyNC4zIDMxNy41IDEyNyAzMTIuMiBDMTI4LjcgMzA5IDEyOSAzMDcuMSAxMjguNSAzMDQuMSBDMTI3LjYgMjk4LjkgMTI2LjQgMjk3LjQgMTIwLjUgMjk0LjIgQzExNiAyOTEuOCAxMTUuNSAyOTEuMiAxMTUuNSAyODggQzExNS41IDI4NS4xIDExNi4yIDI4NC4xIDEyMCAyODEuMyBDMTIyLjUgMjc5LjUgMTI1LjcgMjc3LjEgMTI3LjIgMjc2IEMxMjguNyAyNzQuOSAxMzIuMyAyNzMuMSAxMzUuMiAyNzIuMSBDMTM4LjEgMjcxLjEgMTQzIDI2OC42IDE0NiAyNjYuNiBDMTU3LjYgMjU5IDE2MS4zIDI1Ni40IDE2NiAyNTIuNSBDMTc2IDI0NC4yIDE3OC45IDI0MiAxODIuNSAyMzkuOSBDMTg2LjIgMjM3LjcgMTg4LjYgMjMzLjcgMTg3LjQgMjMxLjggQzE4Ni45IDIzMS4xIDE4Mi43IDIzMC45IDE3NC44IDIzMS4zIEMxNjUuMSAyMzEuNyAxNjIuNyAyMzEuNSAxNjEuNSAyMzAuMyBDMTU5LjcgMjI4LjYgMTYwLjQgMjI3LjIgMTY0LjggMjIzLjUgQzE2Ni42IDIyMiAxNjggMjE5LjkgMTY4IDIxOC42IEMxNjggMjE2LjEgMTY0LjcgMjEyLjYgMTYxLjQgMjExLjYgQzE1Ny45IDIxMC41IDE1NS43IDIwNy40IDE1Ni40IDIwNC42IEMxNTYuNyAyMDMuMiAxNTkuNiAxOTkuOSAxNjIuOCAxOTcuMSBDMTc3IDE4NC42IDE4Ni4xIDE3NyAxODguMSAxNzYgQzE4OS4zIDE3NS4zIDE5Mi4xIDE3Mi45IDE5NC40IDE3MC43IEMxOTYuOCAxNjguNCAxOTkuNSAxNjUuOSAyMDAuNSAxNjUuMSBDMjA0LjcgMTYxLjcgMTk1IDE1OS44IDE4NS4yIDE2MiBDMTgwIDE2My4yIDE3Ni4zIDE2Mi40IDE3NC45IDE1OS44IEMxNzMgMTU2LjIgMTc0LjkgMTU0LjQgMTg3LjggMTQ4IEMyMTIuNSAxMzUuNiAyMTUuOSAxMzMgMjEzIDEyOS41IEMyMTIuMiAxMjguNSAyMDkuOSAxMjggMjA2LjYgMTI4IEMyMDAuNyAxMjcuOSAxOTQuMiAxMjYuNiAxOTIuOCAxMjUuMiBDMTkxLjMgMTIzLjcgMTkyLjcgMTE5LjIgMTk1LjQgMTE2LjYgQzE5Ni42IDExNS4zIDIwMC4xIDExMy40IDIwMy4yIDExMi4yIEMyMDYuMiAxMTEuMSAyMTAuNCAxMDkgMjEyLjUgMTA3LjYgQzIxNC42IDEwNi4yIDIxOC4xIDEwNC41IDIyMC4zIDEwMy45IEMyMjUuNCAxMDIuNiAyMjkgOTguOSAyMjkgOTUuMiBDMjI5IDkyIDIyNy4zIDkwLjIgMjIxLjggODcuNyBDMjE1LjkgODUuMSAyMTYuNyA4Mi45IDIyNS43IDc3LjMgQzIzOS43IDY4LjYgMjUyLjUgNTQuMyAyNTYuNSA0Mi45IEMyNTguNSAzNy4zIDI2MC43IDM1IDI2NCAzNSBDMjY3LjYgMzUgMjY4LjUgMzYuMyAyNzEgNDQuMiBDMjcyLjEgNDcuNyAyNzMuOSA1MS41IDI3NS4xIDUyLjYgQzI3Ni4zIDUzLjYgMjc4LjMgNTYuMyAyNzkuNiA1OC41IEMyODIuMSA2Mi44IDI4Ny44IDY3LjkgMjk1IDcyLjUgQzMwOS4yIDgxLjQgMzEwLjQgODUgMzAwLjMgODcuOSBDMjk4IDg4LjUgMjk1LjggODkuNSAyOTUuNCA5MC4xIEMyOTMuMiA5My43IDMwMS4yIDEwMC45IDMxMi4xIDEwNSBDMzI3LjggMTEwLjggMzMyLjYgMTIyIDMyMi4zIDEyOC41IEMzMjAuNSAxMjkuNiAzMTkuMSAxMzEgMzE5IDEzMS43IEMzMTkgMTMyLjMgMzIyLjIgMTM1IDMyNiAxMzcuNSBDMzMzLjkgMTQyLjcgMzM2LjUgMTQ1LjkgMzM1LjUgMTQ4LjkgQzMzNC45IDE1MC44IDMyOS44IDE1MyAzMjYuMSAxNTMgQzMyNS4zIDE1MyAzMjMuNiAxNTQgMzIyLjMgMTU1LjIgQzMyMC45IDE1Ni41IDMxNy42IDE1OC42IDMxNC43IDE2MCBDMzExLjkgMTYxLjQgMzA5LjQgMTYzLjEgMzA5LjIgMTYzLjggQzMwOC42IDE2NS45IDMxNi42IDE3Mi42IDMyMi44IDE3NS4xIEMzMjUuOSAxNzYuNCAzMzEuMiAxNzkuMiAzMzQuNiAxODEuNSBDMzM3LjkgMTgzLjcgMzQxLjUgMTg2IDM0Mi41IDE4Ni41IEMzNDQuOCAxODcuOSAzNDQuOCAxOTIuOSAzNDIuNSAxOTQuNyBDMzQxLjMgMTk1LjUgMzM4LjkgMTk1LjggMzM1LjYgMTk1LjQgQzMzMS4xIDE5NSAzMjkuOSAxOTUuMyAzMjUuNyAxOTggQzMxNy4zIDIwMy40IDMxNy40IDIwNy42IDMyNiAyMjAuOSBDMzMxLjcgMjI5LjYgMzQwLjEgMjM3LjEgMzQ2LjggMjM5LjQgQzM0OC45IDI0MC4yIDM1Mi43IDI0MS44IDM1NS4xIDI0My4xIEMzNTcuNSAyNDQuMyAzNjIuNiAyNDYuMyAzNjYuNSAyNDcuNSBDMzczLjYgMjQ5LjcgMzg1LjEgMjU3LjMgMzg2LjQgMjYwLjYgQzM4Ny4xIDI2Mi40IDM4NC43IDI3MC41IDM4Mi43IDI3My4xIEMzODAuNSAyNzYgMzc3LjUgMjc2LjkgMzcxLjggMjc2LjMgQzM2Ny45IDI3NS45IDM2NC43IDI3Ni4yIDM2MS40IDI3Ny40IEMzNTguOCAyNzguMyAzNTQuNSAyNzkgMzUxLjkgMjc5IEMzNDUuNyAyNzkgMzM0LjggMjgyLjQgMzMxIDI4NS42IEMzMjYuNyAyODkuMyAzMjcgMjkyLjMgMzMyIDI5NS41IEMzMzYuNSAyOTguNCAzMzguMSAzMDIuMyAzMzUuNyAzMDQuNyBDMzM0LjUgMzA2IDMzMi41IDMwNi4xIDMyNC4xIDMwNS41IEMzMTQuMyAzMDQuOCAzMTMuNyAzMDQuNiAzMDguNyAzMDAuOSBDMzA1LjkgMjk4LjcgMzAyLjUgMjk3IDMwMS4yIDI5NyBDMjk4LjQgMjk3IDI4OS44IDMwNC4xIDI4Ni44IDMwOC45IEMyODQuOCAzMTIgMjg0LjQgMzEyLjIgMjgwLjQgMzExLjcgQzI3Ny44IDMxMS41IDI3NC42IDMxMC4yIDI3Mi42IDMwOC42IEMyNjcuOSAzMDUgMjYzLjkgMzA1LjIgMjYwLjYgMzA5IEMyNTYuNSAzMTMuOSAyNTYuMSAzMjEuMyAyNTkuMiAzMzUuNSBDMjU5LjkgMzM5LjMgMjU5LjkgMzQyLjUgMjU5IDM0OCBDMjU4LjEgMzUzLjEgMjU3LjUgMzc0LjcgMjU3LjEgNDE1LjIgQzI1Ni40IDQ4NS4zIDI1Ny42IDQ3OS4yIDI0NC4yIDQ3OS44IEMyMzcuNiA0ODAuMSAyMzYuMiA0NzkuOSAyMzQuNyA0NzguMyBaIi8+PC9zdmc+';
   var MI = {   // line icons for the More menu
     yard: '<path d="M3 11l18-8-8 18-2-8z"/>',
+    unadd: '<path d="M15 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="8.5" cy="7" r="3.5"/><path d="M16 11h6"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     calc: '<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h.01M12 18h.01"/>',
     add: '<path d="M15 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="8.5" cy="7" r="3.5"/><path d="M19 8v6M16 11h6"/>',
@@ -3091,13 +3215,15 @@ if ('serviceWorker' in navigator) {
     html += '<div class="mMe"><img src="' + TREE_LOGO + '" alt=""><div><b>' + (who ? esc(who) : 'Rivendell Time Clock') + '</b><small>' + role + (who ? ' · signed in on this phone' : '') + '</small></div></div>';
     if (state && (leader || state.approver)) html += '<button class="calcTile" onclick="openCalc()"><span class="ct1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MI.calc + '</svg></span><span class="ct2"><b>Hourly rate calculator</b><small>Job $ ÷ man-hours + production</small></span><span class="ct3">›</span></button>';
     if (mgrRole) { var nf = ((state && state.pending) || []).length;
-      html += '<div class="mSec">Review</div><div class="mGroup">' + miRow('bell', 'amber', 'Flags to review' + (nf ? ' <span class="mCount">' + nf + '</span>' : ''), nf ? nf + ' waiting: edited times, no location, forgot to clock out' : 'All caught up', 'closeMore();leaveOverlays();tabFlags()') + '</div>'; }
+      html += '<div class="mSec">Review</div><div class="mGroup">' + miRow('bell', 'amber', 'Flags to review' + (nf ? ' <span class="mCount">' + nf + '</span>' : ''), nf ? nf + ' waiting: edited times, no location, forgot to clock out' : 'All caught up', 'closeMore();leaveOverlays();tabFlags()') +
+        miRow('add', 'blue', 'Crew leader requests' + (leadReqCount() ? ' <span class="mCount">' + leadReqCount() + '</span>' : ''), leadReqCount() ? 'Approve or deny crew members asking to run a crew' : 'None waiting', 'openLeadReqs()') + '</div>'; }
     if (mgrRole) html += '<div class="mSec">Hours</div><div class="mGroup">' +
       miRow('clock', 'violet', 'My hours', 'Your week, day by day, and past weeks', 'closeMore();leaveOverlays();openSelf(state.approver);renderNav()') + '</div>';
     if (leader || mgrRole) html += '<div class="mSec">People</div><div class="mGroup">' +
       miRow('add', 'green', 'Add new employee', 'Shows on the sign-in list right away', 'closeMore();openNewEmp()') +
       miRow('pen', 'amber', 'Fix a name', 'Correct a typo everywhere', 'closeMore();openFixName()') +
-      miRow('clock', 'teal', 'PTO / holiday pay', 'Add paid time off for any employee', 'openTimeOff()') + '</div>';
+      miRow('clock', 'teal', 'PTO / holiday pay', 'Add paid time off for any employee', 'openTimeOff()') +
+      (mgrRole ? miRow('unadd', 'red', 'Remove a former employee', 'Off the lists, PINs and payroll', 'openRemoveEmp()') : '') + '</div>';
     var guides = (mgrRole ? ['manager', 'leader', 'member'] : leader ? ['leader', 'member'] : ['member']).concat(['calc']);
     html += '<div class="mSec">Guides</div><div class="mGroup">' + guides.map(function (k) {
       return miRow(k === 'calc' ? 'clock' : 'book', k === 'calc' ? 'teal' : 'blue', esc({ manager: 'Manager guide', leader: 'Crew leader guide', member: 'Crew member guide', calc: 'How hours are calculated' }[k]), '', '', GUIDES[k][1]);
