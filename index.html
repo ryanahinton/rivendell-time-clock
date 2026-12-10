@@ -871,6 +871,15 @@ if ('serviceWorker' in navigator) {
   if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (document.body.classList.contains('kb')) keepContinueVisible(); });
   function isPinErr(e) { return /PIN_(SETUP|WRONG)/.test(String((e && e.message) || e || '')); }
   function isNotLead(e) { return /NOT_LEAD/.test(String((e && e.message) || e || '')); }
+  function isNotRoster(e) { return /NOT_ROSTER|not on the App Roster/.test(String((e && e.message) || e || '')); }
+  /** A name saved on this phone is no longer on the App Roster (renamed or removed): forget it and go to sign-in. */
+  function notRoster(e) {
+    var m = String((e && e.message) || e || '').replace(/^.*NOT_ROSTER:\s*/, '');
+    ['rte_self', 'rte_leader'].forEach(function (k) { localStorage.removeItem(k); });
+    try { closeSelf(); } catch (x) {}
+    try { goHome(); } catch (x) {}
+    setTimeout(function () { toast(m.replace(/"/g, '') + ' Pick your name again.', true); }, 400);
+  }
   /** This name isn't marked as a crew leader (App Settings column C): back to the sign-in screen on "Check my hours". */
   function notLead(e) {
     var m = String((e && e.message) || e || '').replace(/^.*NOT_LEAD:\s*/, '');
@@ -951,6 +960,7 @@ if ('serviceWorker' in navigator) {
       .withFailureHandler(function (e) {
         busy(false);
         if (fn === 'getState' && !args[1] && isNetErr(e) && goOffline(args[0])) return;
+        if (isNotRoster(e)) { notRoster(e); return; }
         if (isNotLead(e)) { notLead(e); return; }
         if (isPinErr(e)) { needPin(); return; }
         toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true);
@@ -2312,7 +2322,7 @@ if ('serviceWorker' in navigator) {
       })
       .withFailureHandler(function (e) {
         busy(false); $('pinInput').value = ''; $('pinInput2').value = '';
-        var m = ((e && e.message) || String(e)).replace(/^.*NOT_LEAD:\s*/, '');
+        var m = ((e && e.message) || String(e)).replace(/^.*NOT_(LEAD|ROSTER):\s*/, '');
         if (isNetErr(e)) { $('pinInput').value = pin; offlineSignIn(v, pin); return; }
         if (/doesn't have a PIN yet/.test(m)) { pinMode = 'create'; try { localStorage.removeItem('rte_ps_' + v); } catch (x) {} showPinBox(); }
         toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : m, true);
@@ -2343,6 +2353,7 @@ if ('serviceWorker' in navigator) {
       .withSuccessHandler(function (d) { busy(false); selfData = d; renderSelf(); window.scrollTo(0, 0); })
       .withFailureHandler(function (e) {
         busy(false);
+        if (isNotRoster(e)) { notRoster(e); return; }
         if (isPinErr(e)) { localStorage.removeItem('rte_pin_' + name); localStorage.removeItem('rte_self'); closeSelf(); toast('Enter your PIN to see your hours.', true); return; }
         toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true);
         if (!selfData) closeSelf();
