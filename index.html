@@ -602,6 +602,10 @@ if ('serviceWorker' in navigator) {
   body.signin header { display:none; }
   body.signin { background:linear-gradient(180deg,#0E2033 0px,#17324F 300px,#EEF2F6 300px); background-attachment:local; min-height:100vh; }
   body.signin .siHero { display:block; text-align:center; color:#fff; padding:44px 20px 26px; }
+  body.signin.kb .siHero { padding:14px 20px 12px; }
+  body.signin.kb .siMark, body.signin.kb .siCo, body.signin.kb .siDate { display:none; }
+  body.signin.kb .siApp { font-size:22px; margin:0; }
+  body.signin.kb { padding-bottom:45vh; }
   .siMark { width:84px; height:84px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; }
   .siMark img { width:84px; height:84px; filter:drop-shadow(0 8px 22px rgba(0,0,0,.35)); }
   .siCo { font-size:11.5px; letter-spacing:.22em; font-weight:700; color:rgba(255,255,255,.7); }
@@ -792,6 +796,20 @@ if ('serviceWorker' in navigator) {
     saveLeader();
   }
   document.addEventListener('keydown', function (e) { if (e.target && (e.target.id === 'pinInput' || e.target.id === 'pinInput2')) pinGo(e); });
+  /** Keep Continue above the phone keyboard while typing a PIN: shrink the logo area and scroll the button into view. */
+  function keepContinueVisible() {
+    var btn = document.querySelector('#setup .big.in'); if (!btn || $('setup').classList.contains('hide')) return;
+    var vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
+    var r = btn.getBoundingClientRect(), want = vh + top - 14;
+    if (r.bottom > want || r.top < top) window.scrollBy(0, r.bottom - want);
+  }
+  function pinFocus(on) {
+    document.body.classList.toggle('kb', !!on);
+    if (on) [60, 250, 500, 800].forEach(function (t) { setTimeout(keepContinueVisible, t); });
+  }
+  document.addEventListener('focusin', function (e) { if (e.target && /^pinInput2?$/.test(e.target.id)) pinFocus(true); });
+  document.addEventListener('focusout', function (e) { if (e.target && /^pinInput2?$/.test(e.target.id)) setTimeout(function () { var a = document.activeElement; if (!a || !/^pinInput2?$/.test(a.id)) pinFocus(false); }, 120); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (document.body.classList.contains('kb')) keepContinueVisible(); });
   function isPinErr(e) { return /PIN_(SETUP|WRONG)/.test(String((e && e.message) || e || '')); }
   function isNotLead(e) { return /NOT_LEAD/.test(String((e && e.message) || e || '')); }
   /** This name isn't marked as a crew leader (App Settings column C): back to the sign-in screen on "Check my hours". */
@@ -2695,10 +2713,22 @@ if ('serviceWorker' in navigator) {
       .renameEmployee(withTok([leader || ''])[0], old, f, l);
   }
   /** Log out: managers end their manager login on this phone; crew leaders go back to the name screen. */
+  /** Log out completely: manager access, crew leader, PIN and the saved copy of their screen all come off this phone.
+   *  Punches that haven't sent yet stay (and keep that leader's PIN) so no hours are lost. */
   function logOutPhone() {
-    if (state && state.mgrLogin) { mgrLogout(); return; }
-    localStorage.removeItem('rte_owner'); ownerSkip = false;
-    leaveOverlays(); setView('home'); goHome();
+    var who = leader, appr = state && state.approver, pending = (queue || []).length > 0;
+    if (localStorage.getItem('rte_mgr')) { try { GSR().withSuccessHandler(function () {}).withFailureHandler(function () {}).managerLogout(); } catch (e) {} }
+    ['rte_mgr', 'rte_owner', 'rte_self', 'rte_leader', 'rte_cache'].forEach(function (k) { localStorage.removeItem(k); });
+    if (who && !pending) { localStorage.removeItem('rte_pin_' + who); localStorage.removeItem('rte_day_' + who); }
+    if (appr && appr !== who) localStorage.removeItem('rte_pin_' + appr);
+    var kit = jget('rte_kit'); if (kit) { kit.approver = ''; kit.mgrLogin = false; kit.canPast = false; jset('rte_kit', kit); }
+    ownerSkip = false;
+    try { closeMore(); } catch (e) {}
+    try { leaveOverlays(); } catch (e) {}
+    document.body.classList.remove('mgr', 'past', 'ro', 'member');
+    if (state) { state.approver = ''; state.mgrLogin = false; }
+    setView('home'); goHome();
+    toast(pending ? 'Logged out. Punches waiting for signal will still send.' : 'Logged out');
   }
 
 
