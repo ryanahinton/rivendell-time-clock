@@ -938,7 +938,7 @@ if ('serviceWorker' in navigator) {
   function mgrRunBar() {
     var rb = $('mgrRunBar'); if (!rb) return;
     var me = state && state.approver, show = !!(me && leader); rb.classList.toggle('hide', !show); if (!show) return;
-    rb.innerHTML = (leader === me ? '<div><b>Your own jobs</b><small>Tap Switch crew to add or fix any crew leader\'s jobs</small></div>'
+    rb.innerHTML = (leader === me ? '<div>Tap <b>Switch crew</b> to add or fix any crew leader\'s jobs</div>'
       : '<div><b>Editing ' + esc(leader) + '\'s jobs</b><small>Manager access · changes are flagged with your name</small></div>') +
       '<button onclick="goHome()">Switch crew</button>';
   }
