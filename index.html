@@ -119,6 +119,65 @@ if ('serviceWorker' in navigator) {
   .mtable tr.tot td { font-weight:700; border-top:2px solid var(--light); }
   .mtable .otc { color:#7A3E00; font-weight:700; }
   .crewhead { font-weight:700; color:var(--deep); margin:12px 0 2px; }
+  /* ---------- Manager page (2026 look) ---------- */
+  #mgrView .card { border:0; border-radius:24px; box-shadow:0 1px 2px rgba(14,32,51,.05), 0 8px 24px rgba(14,32,51,.06); padding:18px; }
+  #mgrView .card h2 { font-size:19px; font-weight:800; letter-spacing:-.01em; display:flex; align-items:center; gap:8px; }
+  #mgrView .card h2 .small { margin-left:auto; }
+  .mHero { border-radius:28px; padding:18px; margin:0 0 14px; color:#fff; background:linear-gradient(150deg,#0E2033 0%,#1F3A5F 55%,#2B5683 100%); box-shadow:0 14px 34px rgba(14,32,51,.28); }
+  .mHtop { display:flex; align-items:flex-start; gap:10px; }
+  .mEye { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.6); font-weight:700; }
+  .mLbl { font-size:22px; font-weight:800; letter-spacing:-.02em; margin-top:2px; }
+  .mBack { margin-left:auto; min-height:0; height:34px; padding:0 14px; border-radius:999px; background:rgba(255,255,255,.14); color:#fff; font-size:13px; font-weight:700; border:1px solid rgba(255,255,255,.18); width:auto; }
+  .mSeg { display:flex; background:rgba(255,255,255,.1); border-radius:14px; padding:4px; margin-top:16px; gap:2px; }
+  .mSeg button { flex:1; min-height:0; height:36px; margin:0; border:0; border-radius:11px; background:transparent; color:rgba(255,255,255,.75); font-size:14px; font-weight:700; padding:0; }
+  .mSeg button.on { background:#fff; color:#1A2B40; box-shadow:0 2px 8px rgba(0,0,0,.18); }
+  .mNav { display:flex; align-items:center; gap:8px; margin-top:12px; }
+  .mNav > button { width:40px; height:40px; min-height:0; margin:0; padding:0; border-radius:12px; background:rgba(255,255,255,.1); color:#fff; font-size:22px; border:0; flex:none; }
+  .mDate { flex:1; position:relative; height:40px; border-radius:12px; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; }
+  .mDate input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; }
+  .mDate span { color:#fff; pointer-events:none; }
+  .mBack { white-space:nowrap; flex:none; }
+  .mLbl { font-size:20px; line-height:1.2; }
+  #mgrView .status a { color:#2B63A6; text-decoration:none; font-weight:600; }
+  #mgrView .loc { color:#7A8794; }
+  .mKpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; }
+  .mK { background:rgba(255,255,255,.1); border-radius:16px; padding:10px 8px; text-align:center; }
+  .mK b { display:block; font-size:21px; font-weight:800; letter-spacing:-.02em; } .mK small { font-size:11.5px; color:rgba(255,255,255,.65); font-weight:600; }
+  .mK.warn b { color:#FFC46B; } .mK.flag { background:rgba(255,180,80,.18); cursor:pointer; } .mK.flag b { color:#FFC46B; }
+  .mTip { font-size:12.5px; color:rgba(255,255,255,.6); margin-top:12px; text-align:center; }
+  #mgrView .mwrap { margin:4px -18px 0; padding:0 18px; }
+  #mgrView .mtable { font-size:13.5px; font-variant-numeric:tabular-nums; }
+  #mgrView .mtable th { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:#7A8794; font-weight:700; border-bottom:1px solid #EDF1F5; padding:8px 8px; }
+  #mgrView .mtable td { border-bottom:1px solid #F1F4F7; padding:11px 8px; color:#1A2B40; }
+  #mgrView .mtable td:first-child { font-weight:600; box-shadow:6px 0 8px -8px rgba(14,32,51,.25); }
+  #mgrView .mtable tr.tot td { background:#F3F7FB; border:0; font-weight:800; }
+  #mgrView .mtable tr.tot td:first-child { border-radius:12px 0 0 12px; } #mgrView .mtable tr.tot td:last-child { border-radius:0 12px 12px 0; }
+  #mgrView .mtable td.click { color:#2B63A6; text-decoration:none; }
+  #mgrView .mtable td.click::after { content:' ›'; color:#9DB5CF; }
+  #mgrView .mtable .otc { color:#B4610A; }
+  #mgrView .mtable td.otc:not(:empty) { font-weight:800; }
+  .mStack { display:flex; height:12px; border-radius:999px; overflow:hidden; gap:2px; margin:4px 0 14px; background:#EEF2F6; }
+  .mDepts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .mDept { background:#F5F8FB; border-radius:18px; padding:12px; }
+  .mDept.zero { opacity:.55; }
+  .mDh { display:flex; align-items:center; gap:7px; } .mDh i { width:10px; height:10px; border-radius:50%; } .mDh b { font-size:14px; } .mDh em { margin-left:auto; font-style:normal; font-size:12px; font-weight:700; color:#6A7884; }
+  .mDn { font-size:24px; font-weight:800; letter-spacing:-.02em; margin-top:6px; } .mDn small { font-size:12px; font-weight:600; color:#7A8794; letter-spacing:0; }
+  .mDs { font-size:12px; color:#6A7884; margin-top:2px; }
+  .mCount { font-size:12px; font-weight:800; background:#EAF1F9; color:#2B63A6; padding:3px 9px; border-radius:999px; }
+  .mJobs { display:flex; flex-direction:column; gap:8px; }
+  .mJob { display:flex; align-items:center; gap:12px; background:#F5F8FB; border-radius:16px; padding:12px 14px; }
+  .mJl { flex:1; min-width:0; } .mJl b { display:block; font-size:15px; } .mJl small { display:block; font-size:12.5px; color:#7A8794; }
+  .mJb { font-size:12px; color:#6A7884; margin-top:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .mChip { font-size:11px; font-weight:800; color:var(--c); background:color-mix(in srgb, var(--c) 14%, white); padding:3px 8px; border-radius:999px; }
+  .mJr { text-align:right; } .mJr b { display:block; font-size:20px; font-weight:800; letter-spacing:-.02em; } .mJr small { font-size:11px; color:#7A8794; font-weight:600; }
+  .mPay { background:linear-gradient(135deg,#F1F6FD,#fff); }
+  .mPi { width:44px; height:44px; border-radius:14px; background:linear-gradient(135deg,#2F6DAA,#1F3A5F); color:#fff; display:flex; align-items:center; justify-content:center; margin-bottom:10px; box-shadow:0 6px 14px rgba(31,58,95,.25); }
+  .mPi svg { width:22px; height:22px; }
+  #mgrView .big.go { border-radius:18px; height:56px; background:linear-gradient(180deg,#2F6DAA,#1F4F86); box-shadow:0 8px 20px rgba(31,79,134,.28); }
+  .mFlagCard { background:linear-gradient(180deg,#FFF8EC,#fff) !important; }
+  #mgrView .row { border-bottom:1px solid #F1F4F7; }
+  #mgrView .crewhead { display:inline-block; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#2B63A6; background:#EAF1F9; padding:5px 10px; border-radius:999px; margin:14px 0 4px; }
+  #mgrView .pill { border-radius:999px; }
   .small { padding:8px 12px; font-size:14px; font-weight:600; background:var(--light); color:var(--deep); }
   .x { background:none; color:#8a9a9e; font-size:20px; padding:2px 6px; }
   label { display:block; font-size:14px; font-weight:600; margin:10px 0 4px; color:#33474c; }
@@ -954,19 +1013,19 @@ if ('serviceWorker' in navigator) {
   function h2(x) { return x ? Number(x).toFixed(2) : '–'; }
   function renderMgr() {
     var m = mgr, seg = function (p, l) { return '<button class="' + (m.period === p ? 'on' : '') + '" onclick="mgrGo(\'' + p + '\', mgr.anchor)">' + l + '</button>'; };
-    var html = '<div class="card"><h2>Manager view <button class="small" onclick="closeMgr()">← Time clock</button></h2>' +
-      '<div class="seg">' + seg('day', 'Day') + seg('week', 'Week') + seg('month', 'Month') + seg('year', 'Year') + '</div>' +
-      '<div class="two" style="align-items:center"><div style="flex:0 0 auto"><button class="small" onclick="mgrStep(-1)">‹</button></div>' +
-      '<div><input type="date" value="' + m.anchor + '" onchange="mgrGo(mgr.period, this.value)"></div>' +
-      '<div style="flex:0 0 auto"><button class="small" onclick="mgrStep(1)">›</button></div></div>' +
-      '<div class="name" style="margin-top:10px">' + esc(m.label) + '</div>' +
-      '<div class="totals">' + m.people.length + ' people · <b>' + m.total.toFixed(2) + ' h</b> total' + (m.ot ? ' · <span class="otc">' + m.ot.toFixed(2) + ' h over 40/wk</span>' : '') +
-      ' · ' + m.flags.length + ' flag' + (m.flags.length === 1 ? '' : 's') + ' to review</div>' +
-      (m.period !== 'day' ? '<p class="muted">Tap a column total to open that ' + (m.cols[0] && m.cols[0].drill) + '.</p>' : '') + '</div>';
+    var kpi = function (v, l, cls, click) { return '<div class="mK' + (cls ? ' ' + cls : '') + '"' + (click ? ' onclick="' + click + '"' : '') + '><b>' + v + '</b><small>' + l + '</small></div>'; };
+    var html = '<div class="mHero"><div class="mHtop"><div><div class="mEye">Manager</div><div class="mLbl">' + esc(m.label) + '</div></div>' +
+      '<button class="mBack" onclick="closeMgr()">Time clock</button></div>' +
+      '<div class="mSeg">' + seg('day', 'Day') + seg('week', 'Week') + seg('month', 'Month') + seg('year', 'Year') + '</div>' +
+      '<div class="mNav"><button onclick="mgrStep(-1)" aria-label="Earlier">‹</button><label class="mDate"><input type="date" value="' + m.anchor + '" onchange="mgrGo(mgr.period, this.value)"><span>' + esc(new Date(m.anchor + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })) + ' ▾</span></label>' +
+      '<button onclick="mgrStep(1)" aria-label="Later">›</button></div>' +
+      '<div class="mKpis">' + kpi(m.people.length, 'people') + kpi(m.total.toFixed(1), 'total hrs') + kpi(m.ot ? m.ot.toFixed(1) : '0', 'OT hrs', m.ot ? 'warn' : '') +
+        kpi(m.flags.length, m.flags.length === 1 ? 'flag' : 'flags', m.flags.length ? 'flag' : '', m.flags.length ? "document.getElementById('mFlags').scrollIntoView({behavior:'smooth'})" : '') + '</div>' +
+      (m.period !== 'day' ? '<div class="mTip">Tap a column total in Hours to open that ' + (m.cols[0] && m.cols[0].drill) + '.</div>' : '') + '</div>';
 
     // flags
     if (m.flags.length) {
-      html += '<div class="card"><h2>Flags to review <button class="small" onclick="mgrReviewAll()">Mark all reviewed</button></h2>' +
+      html += '<div class="card mFlagCard" id="mFlags"><h2>Flags to review <button class="small" onclick="mgrReviewAll()">Mark all reviewed</button></h2>' +
         m.flags.map(function (x, i) {
           return '<div class="row"><div class="who"><div class="name">' + esc(x.title) + '</div><div class="status">' + esc(x.when) + ' · crew of ' + esc(x.who) +
             ' · <a href="#" onclick="mgrGo(\'day\',\'' + x.day + '\');return false">open day</a></div>' +
@@ -995,21 +1054,27 @@ if ('serviceWorker' in navigator) {
 
     // department totals
     var jobHrs = m.depts.reduce(function (t, d) { return t + d.manHrs; }, 0), anyCost = m.depts.some(function (d) { return d.cost; }) || (m.indirect && m.indirect.cost);
-    html += '<div class="card"><h2>Departments</h2>' + (jobHrs || (m.indirect && m.indirect.manHrs) ? '<div class="mwrap"><table class="mtable"><tr><th>Dept</th><th>Jobs</th><th>Visits</th><th>Done</th><th>Man-hrs</th><th>% of job hrs</th>' + (anyCost ? '<th>Labor $</th>' : '') + '</tr>' +
-      m.depts.map(function (d) {
-        return '<tr><td><b>' + d.dept + '</b></td><td>' + d.jobs + '</td><td>' + d.visits + '</td><td>' + d.done + '</td><td><b>' + d.manHrs.toFixed(2) + '</b></td><td>' +
-          (jobHrs ? Math.round(d.manHrs / jobHrs * 100) + '%' : '–') + '</td>' + (anyCost ? '<td>' + (d.cost ? '$' + d.cost.toFixed(2) : '–') + '</td>' : '') + '</tr>';
-      }).join('') +
-      (m.indirect ? '<tr><td>Indirect</td><td>–</td><td>' + m.indirect.visits + '</td><td>–</td><td>' + m.indirect.manHrs.toFixed(2) + '</td><td>–</td>' + (anyCost ? '<td>' + (m.indirect.cost ? '$' + m.indirect.cost.toFixed(2) : '–') + '</td>' : '') + '</tr>' : '') +
-      '</table></div><p class="muted">Man-hrs include each job\'s share of drive time, lunch and dump runs. "Done" = visits marked completed.' + (anyCost ? '' : ' Labor $ shows once a labor cost per man-hour is set in App Settings.') + '</p>'
+    var DCOL = { GTC: '#2B5683', PHC: '#1E8A55', Stump: '#A0642C', Indirect: '#8794A0' };
+    var drows = m.depts.map(function (d) { return { name: d.dept, jobs: d.jobs, visits: d.visits, done: d.done, hrs: d.manHrs, cost: d.cost }; });
+    if (m.indirect && m.indirect.manHrs) drows.push({ name: 'Indirect', jobs: null, visits: m.indirect.visits, done: null, hrs: m.indirect.manHrs, cost: m.indirect.cost });
+    var allHrs = drows.reduce(function (t, d) { return t + d.hrs; }, 0);
+    html += '<div class="card"><h2>Departments</h2>' + (allHrs ? '<div class="mStack">' + drows.filter(function (d) { return d.hrs; }).map(function (d) {
+        return '<span style="flex:' + d.hrs + ';background:' + (DCOL[d.name] || '#8794A0') + '"></span>'; }).join('') + '</div>' +
+      '<div class="mDepts">' + drows.map(function (d) {
+        var pct = allHrs ? Math.round(d.hrs / allHrs * 100) : 0;
+        return '<div class="mDept' + (d.hrs ? '' : ' zero') + '"><div class="mDh"><i style="background:' + (DCOL[d.name] || '#8794A0') + '"></i><b>' + d.name + '</b><em>' + pct + '%</em></div>' +
+          '<div class="mDn">' + d.hrs.toFixed(1) + '<small> man-hrs</small></div>' +
+          '<div class="mDs">' + (d.jobs != null ? d.jobs + ' job' + (d.jobs === 1 ? '' : 's') + ' · ' : '') + d.visits + ' visit' + (d.visits === 1 ? '' : 's') + (d.done != null ? ' · ' + d.done + ' done' : '') + (d.cost ? ' · $' + Math.round(d.cost).toLocaleString() : '') + '</div></div>';
+      }).join('') + '</div><p class="muted">Man-hrs include each job\'s share of drive time, lunch and dump runs. "Done" = visits marked completed.' + (anyCost ? '' : ' Labor $ shows once a labor cost per man-hour is set in App Settings.') + '</p>'
       : '<p class="muted">No jobs logged in this ' + m.period + '.</p>') + '</div>';
     // jobs
-    html += '<div class="card"><h2>Jobs</h2>' + (m.jobs.length ? '<div class="mwrap"><table class="mtable"><tr><th>Job</th><th>Dept</th><th>Visits</th><th>Man-hrs</th><th>Dump</th><th>Loader</th><th>Lift</th><th>Labor $</th></tr>' +
-      m.jobs.map(function (j) {
-        return '<tr><td>' + esc(j.name) + '<div class="loc">' + esc(j.leaders) + '</div></td><td>' + esc(j.dept) + '</td><td>' + j.visits + '</td><td><b>' + j.manHrs.toFixed(2) + '</b></td><td>' + h2(j.dump) +
-          '</td><td>' + h2(j.loader) + '</td><td>' + h2(j.lift) + '</td><td>' + (j.cost ? '$' + j.cost.toFixed(2) : '–') + '</td></tr>';
-      }).join('') + '</table></div>' : '<p class="muted">No jobs logged in this ' + m.period + '.</p>') + '</div>';
-    html += '<div class="card"><h2>Weekly payroll</h2><p class="muted" style="margin-top:0">Review hours, add bonus and commission, and ' +
+    html += '<div class="card"><h2>Jobs <span class="mCount">' + m.jobs.length + '</span></h2>' + (m.jobs.length ? '<div class="mJobs">' + m.jobs.map(function (j) {
+        var bits = [j.visits + ' visit' + (j.visits === 1 ? '' : 's')];
+        if (j.dump) bits.push('Dump ' + h2(j.dump)); if (j.loader) bits.push('Loader ' + h2(j.loader)); if (j.lift) bits.push('Lift ' + h2(j.lift)); if (j.cost) bits.push('$' + j.cost.toFixed(2));
+        return '<div class="mJob"><div class="mJl"><b>' + esc(j.name) + '</b><small>' + esc(j.leaders) + '</small><div class="mJb"><span class="mChip" style="--c:' + (DCOL[j.dept] || '#2B5683') + '">' + esc(j.dept) + '</span>' + bits.join(' · ') + '</div></div>' +
+          '<div class="mJr"><b>' + j.manHrs.toFixed(2) + '</b><small>man-hrs</small></div></div>';
+      }).join('') + '</div>' : '<p class="muted">No jobs logged in this ' + m.period + '.</p>') + '</div>';
+    html += '<div class="card mPay"><div class="mPi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></div><h2>Weekly payroll</h2><p class="muted" style="margin-top:0">Review hours, add bonus and commission, and ' +
       (m.isOwner ? 'finalize the week. Finalizing emails the submittal to payroll.' : 'see what will be submitted. Only the owners can finalize.') + '</p>' +
       '<button class="big go" onclick="openPay(' + (m.period === 'week' ? '\'' + m.anchor + '\'' : '\'\'') + ')">Open weekly payroll</button></div>';
     $('mgrView').innerHTML = html;
