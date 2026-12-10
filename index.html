@@ -2345,7 +2345,7 @@ if ('serviceWorker' in navigator) {
   /** Read-only weekly hours for one person (their own PIN, or an owner PIN). */
   function openSelf(name, weekOf) {
     if (!name) return;
-    selfShown = true; selfBack = leader ? 'main' : 'setup';
+    selfShown = true; selfBack = (leader || (state && state.approver)) ? 'main' : 'setup';
     $('setup').classList.add('hide'); $('mainView').classList.add('hide'); $('homeHelp').classList.add('hide');
     ['otBanner', 'forgotBanner', 'pastBanner'].forEach(function (id) { $(id).classList.add('hide'); });
     busy(true, 'Loading hours…');
@@ -2711,6 +2711,8 @@ if ('serviceWorker' in navigator) {
     var role = mgrRole ? 'Manager access' : leader ? 'Crew leader' : 'Not signed in';
     html += '<div class="mMe"><img src="' + TREE_LOGO + '" alt=""><div><b>' + (who ? esc(who) : 'Rivendell Time Clock') + '</b><small>' + role + (who ? ' · signed in on this phone' : '') + '</small></div></div>';
     if (state && (leader || state.approver)) html += '<button class="calcTile" onclick="openCalc()"><span class="ct1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MI.calc + '</svg></span><span class="ct2"><b>Hourly rate calculator</b><small>Job $ ÷ man-hours + production</small></span><span class="ct3">›</span></button>';
+    if (mgrRole) html += '<div class="mSec">Hours</div><div class="mGroup">' +
+      miRow('clock', 'violet', 'My hours', 'Your week, day by day, and past weeks', 'closeMore();leaveOverlays();openSelf(state.approver);renderNav()') + '</div>';
     if (leader || mgrRole) html += '<div class="mSec">People</div><div class="mGroup">' +
       miRow('add', 'green', 'Add new employee', 'Shows on the sign-in list right away', 'closeMore();openNewEmp()') +
       miRow('pen', 'amber', 'Fix a name', 'Correct a typo everywhere', 'closeMore();openFixName()') + '</div>';
@@ -2719,7 +2721,6 @@ if ('serviceWorker' in navigator) {
       return miRow(k === 'calc' ? 'clock' : 'book', k === 'calc' ? 'teal' : 'blue', esc({ manager: 'Manager guide', leader: 'Crew leader guide', member: 'Crew member guide', calc: 'How hours are calculated' }[k]), '', '', GUIDES[k][1]);
     }).join('') + '</div>';
     html += '<div class="mSec">This phone</div><div class="mGroup">';
-    if (mgrRole) html += miRow('clock', 'violet', 'My hours', '', 'closeMore();leaveOverlays();openSelf(leader || state.approver);renderNav()');
     html += miRow('swap', 'slate', 'Switch user', 'Sign in as someone else', "closeMore();leaveOverlays();setView('home');setupMode='lead';showSetup();setMode('lead');window.scrollTo(0,0)");
     var inst = (typeof isInstalled === 'function') ? !isInstalled() : false;
     if (inst) html += miRow('phone', 'navy', 'Install the app', '', 'closeMore();' + (typeof installApp === 'function' ? 'installApp()' : 'showHomeHelp()'));
