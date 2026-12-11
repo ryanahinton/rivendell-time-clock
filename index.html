@@ -382,6 +382,7 @@ if ('serviceWorker' in navigator) {
   #stopCard.flash { box-shadow:0 0 0 3px #2F6DAA; transition:box-shadow .3s; }
   .nsBack.plan span { color:var(--dark); }
   .mCount { display:inline-block; min-width:20px; height:20px; padding:0 6px; margin-left:6px; border-radius:10px; background:#D9443A; color:#fff; font-size:12px; font-weight:800; line-height:20px; text-align:center; vertical-align:2px; box-sizing:border-box; }
+  .mCount.jc { background:var(--deep); }
   .lrAskBtn { display:block; width:100%; margin:14px 0 4px; min-height:44px; border:1px solid #C9D6E4; background:#fff; color:var(--dark); border-radius:14px; font-weight:700; font-size:14.5px; }
   .lrCard b { font-size:16px; color:var(--deep); } .lrCard p { margin:6px 0 10px; color:#4b5d73; font-size:14px; line-height:1.4; }
   .lrCard.ok { background:#e9f6ef; border:1px solid #bfe3cd; } .lrCard.wait { background:#FFF8E6; border:1px solid #F0D58A; } .lrCard.ask { border:2px solid #2F6DAA; }
@@ -1243,7 +1244,7 @@ if ('serviceWorker' in navigator) {
 
     var DCOL = { GTC: '#2B5683', PHC: '#1E8A55', Stump: '#A0642C', Indirect: '#8794A0' };
     // jobs (shown right under the flags, above the hours)
-    html += '<div class="card"><h2>Jobs <span class="mCount">' + m.jobs.length + '</span></h2>' + (m.jobs.length ? '<div class="mJobs">' + m.jobs.map(function (j) {
+    html += '<div class="card"><h2>Jobs <span class="mCount jc">' + m.jobs.length + '</span></h2>' + (m.jobs.length ? '<div class="mJobs">' + m.jobs.map(function (j) {
         var bits = [j.visits + ' visit' + (j.visits === 1 ? '' : 's')];
         if (j.dump) bits.push('Dump ' + h2(j.dump)); if (j.loader) bits.push('Loader ' + h2(j.loader)); if (j.lift) bits.push('Lift ' + h2(j.lift)); if (j.cost) bits.push('$' + j.cost.toFixed(2));
         return '<div class="mJob"><div class="mJl"><b>' + esc(j.name) + '</b><small>' + esc(j.leaders) + '</small><div class="mJb"><span class="mChip" style="--c:' + (DCOL[j.dept] || '#2B5683') + '">' + esc(j.dept) + '</span>' + bits.join(' · ') + '</div></div>' +
