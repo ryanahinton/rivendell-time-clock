@@ -2126,8 +2126,8 @@ if ('serviceWorker' in navigator) {
       (off.length ? '<div class="chips">' + off.map(function (n) { return '<span class="chip offChip">' + esc(n) + ' · not clocked in</span>'; }).join('') + '</div>'
         : (crew.length <= 1 ? '<p class="muted">Only you are on today\'s crew. Add crew on the Clock page, then clock them in.</p>' : '')) +
       '<button class="big go arriveBtn" onclick="doArrive()"' + (on.length ? '' : ' disabled') + '>' + pin + (stopType === 'Job' ? 'Arrive at job' : stopType === 'Dump' ? 'Start dump run' : 'Start indirect time') + '</button>' +
-      '<div class="nsHint">🚗 ' + (stopType === 'Dump' ? 'Drive to the dump counts as dump time. When the run ends, split it by job time or charge it to one job.' :
-        'Drive time from the last stop is added to this ' + typeWord(stopType) + ' automatically.') + '</div>';
+      '<div class="nsHint">' + (stopType === 'Dump' ? 'Drive to the dump counts as dump time. When the run ends, split it by job time or charge it to one job.' :
+        'Drive from your last stop is added to this ' + typeWord(stopType) + '. The drive back to the yard is split across the day\'s jobs.') + '</div>';
   }
   var stopNameDraft = '';
   function pickEarlier(b) {
