@@ -454,6 +454,10 @@ if ('serviceWorker' in navigator) {
   #donePop .dpOpts { display:flex; flex-direction:column; gap:8px; }
   #donePop .dpOpts button { margin:0; text-align:left; padding:0 14px; height:52px; min-height:52px; font-size:16px; background:#F4F7FA; color:var(--deep); border:2px solid #E1E8F0; font-weight:700; }
   #donePop .dpOpts button.on.y { background:#E3F2E8; border-color:#1E7B45; color:#1A7240; }
+  #donePop .dpOpts button[data-v=Y] { border:1.5px solid #8FCBA6; }
+  #donePop .dpOpts button[data-v=N] { border:1.5px solid #B4BEC9; }
+  #donePop .dpOpts button[data-v=R] { border:1.5px solid #E3A49C; color:#B03026; }
+  #donePop .dpOpts button.on.y { border:2px solid #1E7B45; } #donePop .dpOpts button.on.n { border:2px solid #C99A1A; }
   #donePop .dpOpts button.on.r { background:#FDECEA; border-color:#C0392B; color:#B03026; }
   #donePop .dpOpts button[data-v=R] { height:auto; min-height:52px; padding:8px 14px; line-height:1.25; }
   #donePop .dpOpts button small { display:block; font-size:12px; font-weight:600; color:#B03026; opacity:.85; margin-top:2px; }
