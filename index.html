@@ -467,6 +467,32 @@ if ('serviceWorker' in navigator) {
   .fx .ch .by { font-size:13px; color:#5b6577; margin-top:4px; }
   .fx .fb { display:flex; gap:8px; } .fx .fb button { margin:0; flex:1; }
   .fx .fb .go { background:var(--deep); color:#fff; } .fx .fb .ok { background:#D2EBDA; color:#1A7240; }
+  /* flags v3 (compact) */
+  #approveCard h2{margin-bottom:4px}
+  .fintro{display:none}
+  .fsum{gap:6px;margin:0 0 2px;justify-content:flex-start}
+  .fsum div{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:4px 12px;font-size:13px;border-radius:999px;border-width:1.5px}
+  .fsum div b{display:inline;font-size:15px}
+  .fdh{margin:10px 2px 5px;font-size:12px}
+  .fx{padding:8px 10px 8px 11px;margin-bottom:6px;border-left-width:5px;border-radius:12px}
+  .fx .l1{display:flex;align-items:baseline;gap:8px}
+  .fx .l1 .n{font-size:16px;font-weight:800;color:#1b2a4a;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fx .l1 .t{font-size:13px;color:#5b6577;white-space:nowrap}
+  .fx .l2{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:1px}
+  .fx .l2 .c{font-size:13px;color:#5b6577;margin-left:auto;white-space:nowrap}
+  .fx .k span{font-size:14px}
+  .fx .k span:before{width:9px;height:9px;box-shadow:0 0 0 2px rgba(242,183,5,.25)}
+  .fx .k span.r:before{box-shadow:0 0 0 2px rgba(211,47,47,.2)}
+  .fx .k{display:contents}
+  .fx .ed{font-size:14px;margin:5px 0 0;color:#2D3A44}
+  .fx .ed div{display:flex;gap:6px;white-space:nowrap}
+  .fx .ed b{min-width:64px}
+  .fx .ed s{color:#8a94a3}
+  .fx .ed i{font-style:normal;font-weight:700;margin-left:auto}.fx .ed i.up{color:#1E7B45}.fx .ed i.dn{color:#B03026}
+  .fx .l3{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .fx .l3 .todo{flex:1;font-size:13px;color:#5b6577;margin:0}.fx .l3 .todo b{color:#2D3A44;font-weight:600}
+  .fx .l3 button{flex:0 0 auto;height:32px;min-height:0;padding:0 12px;font-size:14px;margin:0;border-radius:9px}
+  .fx .l3 button{background:#DCE7F3;color:#1b2a4a}.fx .l3 .go{background:var(--deep);color:#fff}.fx .l3 .ok{background:#D2EBDA;color:#1A7240}
   /* flags */
   .fl { border:1px solid #E1E8F0; border-radius:14px; padding:12px; margin-bottom:10px; }
   .fl.red { border:2px solid #F1C6C0; }
@@ -2302,28 +2328,24 @@ if ('serviceWorker' in navigator) {
     });
     return items;
   }
-  /** One flag as a plain-English card. okJs / fixJs: what the two buttons run. */
+  /** One flag as a compact card: name + crew, colored labels, before → after lines, then time / what to do and the buttons. */
   function flagCard(x, okJs, fixJs) {
-    var items = flagItems(x.why), red = flagIsRed(x);
-    var t = String(x.title || ''), name = x.kind === 'stop'
-      ? (/^Job: /.test(t) ? t.replace(/^Job: /, '') + ' (job)' : /^Dump: /.test(t) ? 'Dump run' : t.replace(/^Indirect: /, '') + ' (indirect)')
-      : t.replace(/ - day clock$/, '');
-    var crewTxt = String(x.who || '').replace(/^Crew leader: /, '') + '\'s crew', times = String(x.when || '').split(' · ')[1] || '';
-    var seen = {}, heads = items.filter(function (it) { var key = it.k; if (seen[key]) return false; seen[key] = 1; return true; })
-      .map(function (it) { return '<span' + (it.red ? ' class="r"' : '') + '>' + esc(it.k) + '</span>'; }).join('');
-    var body = '';
-    items.forEach(function (it) {
-      if (it.edit) {
-        var e = it.edit;
-        body += '<div class="ch">' + e.rows.map(function (r) {
-          return '<div class="rw"><b>' + esc(r.l) + '</b><span>' + (r.a ? '<s>' + esc(r.a) + '</s> → ' : '') + esc(r.b) + '</span>' + (r.d ? '<i class="' + (r.d > 0 ? 'up' : 'dn') + '">' + flagDur(r.d) + '</i>' : '') + '</div>';
-        }).join('') + '<div class="by">By <b>' + esc(e.who) + '</b> · ' + esc(e.at) + (e.net ? ' · net ' + flagDur(e.net) : '') + '</div></div>';
-      } else body += '<div class="todo">' + esc(it.todo) + '</div>';
-    });
-    return '<div class="fx' + (red ? ' r' : '') + '"><div class="k">' + heads + '</div><div class="n">' + esc(name) + '</div>' +
-      '<div class="m">' + esc(crewTxt) + (times ? ' · ' + esc(times) : '') + '</div>' + body +
-      '<div class="fb">' + (red ? '<button class="small go" onclick="' + fixJs + '">Fix it ›</button>'
-        : '<button class="small ok" onclick="' + okJs + '">✓ Looks right</button><button class="small" onclick="' + fixJs + '">Fix it ›</button>') + '</div></div>';
+  var items=flagItems(x.why),red=flagIsRed(x),t=String(x.title||'');
+  var name=x.kind==='stop'?(/^Job: /.test(t)?t.replace(/^Job: /,'')+' (job)':/^Dump: /.test(t)?'Dump run':t.replace(/^Indirect: /,'')+' (indirect)'):t.replace(/ - day clock$/,'');
+  var crew=String(x.who||'').replace(/^Crew leader: /,'').split(' ')[0]+'\'s crew',times=String(x.when||'').split(' · ')[1]||'';
+  var seen={},labels='',todo=[],ed='';
+  items.forEach(function(it){
+    var lab=it.k;
+    if(lab==='No GPS'){var m=/at (.*)\./.exec(it.todo||'');lab='No GPS'+(m?' at '+m[1].replace('clock-in and clock-out','in & out'):'');}
+    else if(it.todo&&!it.edit)todo.push(it.todo);
+    if(!seen[lab]){seen[lab]=1;labels+='<span'+(it.red?' class="r"':'')+'>'+esc(lab)+'</span>';}
+    if(it.edit){var e=it.edit;ed+='<div class="ed">'+e.rows.map(function(r){return '<div><b>'+esc(r.l)+'</b><span>'+(r.a?'<s>'+esc(r.a)+'</s> → ':'')+esc(r.b)+'</span>'+(r.d?'<i class="'+(r.d>0?'up':'dn')+'">'+flagDur(r.d)+'</i>':'')+'</div>';}).join('')+'</div>';
+      todo.push('By '+String(e.who).split(' ')[0]+' · '+e.at+(''));}
+  });
+  var btns=red?'<button class="go" onclick="'+fixJs+'">Fix it ›</button>':'<button class="ok" onclick="'+okJs+'">✓ Looks right</button><button onclick="'+fixJs+'">Fix ›</button>';
+  return '<div class="fx'+(red?' r':'')+'"><div class="l1"><span class="n">'+esc(name)+'</span><span class="t">'+esc(crew)+'</span></div>'+
+    '<div class="l2"><span class="k">'+labels+'</span></div>'+ed+
+    '<div class="l3"><div class="todo">'+(ed?'':'<b>'+esc(times)+'</b> · ')+esc(todo.join(' · '))+'</div>'+btns+'</div></div>';
   }
   function flagIsRed(x) { return /FORGOT/.test(x.why); }
   function renderApprovals() {
