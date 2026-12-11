@@ -446,6 +446,19 @@ if ('serviceWorker' in navigator) {
   .mTx b { font-size:16px; font-weight:600; } .mTx small { font-size:12.5px; color:#7A8794; margin-top:1px; }
   .mGo { font-size:22px; color:#B5C0CA; font-weight:500; }
   .mRow.red .mTx b { color:#C9372A; } .mRow.red .mGo { display:none; }
+  #donePop { position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center; background:rgba(20,30,45,.5); padding:16px; }
+  #donePop .dpCard { background:#fff; border-radius:18px; padding:18px; width:100%; max-width:380px; box-shadow:0 16px 48px rgba(16,32,52,.3); }
+  #donePop .dpT { font-size:20px; font-weight:800; color:var(--deep); }
+  #donePop .dpQ { font-size:16px; color:#2D3A44; margin:4px 0 12px; }
+  #donePop .dpOpts { display:flex; flex-direction:column; gap:8px; }
+  #donePop .dpOpts button { margin:0; text-align:left; padding:0 14px; height:52px; min-height:52px; font-size:16px; background:#F4F7FA; color:var(--deep); border:2px solid #E1E8F0; font-weight:700; }
+  #donePop .dpOpts button.on.y { background:#E3F2E8; border-color:#1E7B45; color:#1A7240; }
+  #donePop .dpOpts button.on.n { background:#FFF4D6; border-color:#C99A1A; color:#7A5600; }
+  #donePop .dpStump { display:flex; align-items:center; gap:10px; margin:14px 2px 4px; font-size:16px; font-weight:600; color:#2D3A44; }
+  #donePop .dpStump input { width:22px; height:22px; margin:0; }
+  #donePop .dpBtns { display:flex; gap:8px; margin-top:14px; } #donePop .dpBtns button { flex:1; margin:0; }
+  #donePop .dpOk { background:var(--deep); color:#fff; }
+  .lcNote.stumpNote { color:#7A4B12; font-weight:700; } .lcNote.stumpNote a { color:#2B63A6; font-weight:600; }
   /* flags v2 */
   .fintro { font-size:14px; color:#5b6577; margin:2px 0 8px; }
   .fsum { display:flex; gap:10px; margin:0 0 4px; }
@@ -2034,6 +2047,26 @@ if ('serviceWorker' in navigator) {
   function leaveDraft(row) { return leaveDrafts[row] || (leaveDrafts[row] = {}); }
   function draftSet(row, k, v) { leaveDraft(row)[k] = v; }
   function draftCrew(row) { leaveDraft(row).crew = checkedVals('lvcrew'); }
+  /** Job finished? asks again before it counts: complete or not, and whether stumps are left to grind. */
+  function askDone(row, v) {
+    var d = leaveDraft(row), el = $('donePop');
+    if (!el) { el = document.createElement('div'); el.id = 'donePop'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="dpCard" role="dialog" aria-modal="true"><div class="dpT">Are you sure?</div><div class="dpQ">Is this job or work order complete?</div>' +
+      '<div class="dpOpts"><button type="button" data-v="Y" class="' + (v === 'Y' ? 'on y' : '') + '" onclick="donePick(this)">✓ Yes, it\'s complete</button>' +
+      '<button type="button" data-v="N" class="' + (v === 'N' ? 'on n' : '') + '" onclick="donePick(this)">Not yet, we\'re coming back</button></div>' +
+      '<label class="dpStump"><input type="checkbox" id="dpStumps"' + (d.stumps ? ' checked' : '') + '> Stumps are left to grind</label>' +
+      '<div class="dpBtns"><button type="button" class="small" onclick="closeDonePop()">Cancel</button><button type="button" class="small dpOk" onclick="okDone(' + row + ')">Confirm</button></div></div>';
+    el.setAttribute('data-v', v); el.style.display = 'flex';
+  }
+  function donePick(b) {
+    var el = $('donePop'), v = b.getAttribute('data-v'); el.setAttribute('data-v', v);
+    Array.prototype.forEach.call(el.querySelectorAll('.dpOpts button'), function (x) { var on = x.getAttribute('data-v') === v; x.className = on ? 'on ' + (v === 'Y' ? 'y' : 'n') : ''; });
+  }
+  function closeDonePop() { var el = $('donePop'); if (el) el.style.display = 'none'; }
+  function okDone(row) {
+    var el = $('donePop'), v = el.getAttribute('data-v'), st = $('dpStumps').checked;
+    leaveDraft(row).stumps = st ? 1 : 0; closeDonePop(); pickDone(row, v); renderStop();
+  }
   function pickDone(row, v) {
     leaveDraft(row).done = v; $('lvDone').value = v;
     Array.prototype.forEach.call(document.querySelectorAll('#lvDoneSeg button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'sel ' + (v === 'Y' ? 'y' : 'n') : ''; });
@@ -2082,10 +2115,11 @@ if ('serviceWorker' in navigator) {
       var leave = '<div class="card leaveCard">' +
         '<div class="lcTitle">' + (s.type === 'Dump' ? 'Ending the dump run' : 'Before you leave') + '</div>' +
         (isJob ? '<div class="lcLbl">Job finished? <span class="req">*</span></div><input type="hidden" id="lvDone" value="' + done + '">' +
-          '<div class="seg2" id="lvDoneSeg"><button type="button" data-v="Y" class="' + (done === 'Y' ? 'sel y' : '') + '" onclick="pickDone(' + s.row + ',\'Y\')">✓ Yes, done</button>' +
-          '<button type="button" data-v="N" class="' + (done === 'N' ? 'sel n' : '') + '" onclick="pickDone(' + s.row + ',\'N\')">Not yet</button></div>' +
+          '<div class="seg2" id="lvDoneSeg"><button type="button" data-v="Y" class="' + (done === 'Y' ? 'sel y' : '') + '" onclick="askDone(' + s.row + ',\'Y\')">✓ Yes, done</button>' +
+          '<button type="button" data-v="N" class="' + (done === 'N' ? 'sel n' : '') + '" onclick="askDone(' + s.row + ',\'N\')">Not yet</button></div>' +
           '<div class="reqNote' + (done ? ' hide' : '') + '" id="lvDoneNote">Required before you can leave</div>' +
           '<div class="lcNote' + (done === 'N' ? '' : ' hide') + '" id="lvNotYet">The job stays open for a return trip.</div>' +
+          (dr.stumps ? '<div class="lcNote stumpNote">Stumps left to grind · <a href="#" onclick="askDone(' + s.row + ',\'' + (done || 'Y') + '\');return false">change</a></div>' : '') +
           (state.canDept ? deptHtml('lvDept', s.dept) : '') + treatHtml('lvTreat', s.treat, s.dept) +
           '<div class="two steps">' + stepper('lvLoader', 'Loader hrs', dr.loader != null ? dr.loader : s.loader, s.row) + stepper('lvLift', 'Lift hrs', dr.lift != null ? dr.lift : s.lift, s.row) + '</div>' : '') +
         (s.type === 'Dump' ? '<div class="lcLbl">Charge this dump run to</div>' + chargeHtml('lv', s.charge, s.chargeSplit) : '') +
@@ -2531,6 +2565,7 @@ if ('serviceWorker' in navigator) {
     var c = checkedVals('lvcrew'); if (!c.length) { toast('Check at least one crew member.', true); return; }
     if ($('lvDone') && !$('lvDone').value) { toast('Pick whether the job is finished.', true); return; }
     var info = { crew: c, notes: $('lvNotes').value, done: $('lvDone') ? $('lvDone').value : '' };
+    if ($('lvDone') && leaveDraft(row).stumps && !/stumps left/i.test(info.notes)) info.notes = 'Stumps left to grind' + (info.notes ? ' · ' + info.notes : '');
     if ($('lvDept')) info.dept = $('lvDept').value;
     var lvS = (state.stops || []).filter(function (x) { return x.row === row; })[0];
     var lt = treatVal('lvTreat', 'lvDept', lvS ? lvS.dept : ''); if (lt !== null) info.treat = lt; delete treatSel.lvTreat;
