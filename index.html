@@ -2062,7 +2062,7 @@ if ('serviceWorker' in navigator) {
     el.innerHTML = '<div class="dpCard" role="dialog" aria-modal="true"><div class="dpT">Are you sure?</div><div class="dpQ">Is this job complete when you leave?</div><div class="dpWarn">***Do not mark this job as complete if crew members are still working on site when you leave.</div>' +
       '<div class="dpOpts"><button type="button" data-v="Y" class="' + (v === 'Y' ? 'on y' : '') + '" onclick="donePick(this)">✓ Yes, it\'s complete</button>' +
       '<button type="button" data-v="N" class="' + (v === 'N' && !d.ret ? 'on n' : '') + '" onclick="donePick(this)">Not yet, we\'re coming back</button>' +
-      '<button type="button" data-v="R" class="' + (d.ret ? 'on r' : '') + '" onclick="donePick(this)">Should\'ve finished today · needs a return visit<small>Managers get a red flag</small></button></div>' +
+      '<button type="button" data-v="R" class="' + (d.ret ? 'on r' : '') + '" onclick="donePick(this)">Should\'ve finished today · needs a return visit</button></div>' +
       '<label class="dpStump"><input type="checkbox" id="dpStumps"' + (d.stumps ? ' checked' : '') + '> Stumps are left to grind</label>' +
       '<div class="dpBtns"><button type="button" class="small" onclick="closeDonePop()">Cancel</button><button type="button" class="small dpOk" onclick="okDone(' + row + ')">Confirm</button></div></div>';
     el.setAttribute('data-v', v === 'N' && d.ret ? 'R' : v); el.style.display = 'flex';
@@ -2128,7 +2128,7 @@ if ('serviceWorker' in navigator) {
           '<button type="button" data-v="N" class="' + (done === 'N' ? 'sel n' : '') + '" onclick="askDone(' + s.row + ',\'N\')">Not yet</button></div>' +
           '<div class="reqNote' + (done ? ' hide' : '') + '" id="lvDoneNote">Required before you can leave</div>' +
           '<div class="lcNote' + (done === 'N' && !dr.ret ? '' : ' hide') + '" id="lvNotYet">The job stays open for a return trip.</div>' +
-          (dr.ret ? '<div class="lcNote retNote">Return visit needed · managers get a red flag · <a href="#" onclick="askDone(' + s.row + ',\'N\');return false">change</a></div>' : '') +
+          (dr.ret ? '<div class="lcNote retNote">Return visit needed · <a href="#" onclick="askDone(' + s.row + ',\'N\');return false">change</a></div>' : '') +
           (dr.stumps ? '<div class="lcNote stumpNote">Stumps left to grind · <a href="#" onclick="askDone(' + s.row + ',\'' + (done || 'Y') + '\');return false">change</a></div>' : '') +
           (state.canDept ? deptHtml('lvDept', s.dept) : '') + treatHtml('lvTreat', s.treat, s.dept) +
           '<div class="two steps">' + stepper('lvLoader', 'Loader hrs', dr.loader != null ? dr.loader : s.loader, s.row) + stepper('lvLift', 'Lift hrs', dr.lift != null ? dr.lift : s.lift, s.row) + '</div>' : '') +
@@ -2362,7 +2362,7 @@ if ('serviceWorker' in navigator) {
     var LBL = { 'in': 'Clock-in', out: 'Clock-out', lunch: 'Lunch', arrive: 'Arrived', leave: 'Left', crew: 'Crew size' }, items = [];
     String(why || '').split(' | ').forEach(function (p) {
       var m;
-      if (/^RETURN VISIT NEEDED/.test(p)) items.push({ red: 1, ack: 1, k: 'Return visit needed', todo: 'Schedule a return visit.' });
+      if (/^RETURN VISIT NEEDED/.test(p)) items.push({ red: 1, ack: 1, k: 'Schedule a return visit', todo: 'Should have finished today.' });
       else if (/^FORGOT TO CLOCK OUT/.test(p)) items.push({ red: 1, k: 'Never clocked out', todo: 'Enter their clock-out time.' });
       else if ((m = /^FORGOT TO LEAVE (JOB|DUMP RUN)/.exec(p))) items.push({ red: 1, k: m[1] === 'JOB' ? 'Job never closed' : 'Dump run never ended', todo: 'Enter when the crew left.' });
       else if ((m = /^No location at (.*)/.exec(p))) items.push({ k: 'No GPS', todo: 'Location off at ' + m[1].replace('&', 'and') + '.' });
