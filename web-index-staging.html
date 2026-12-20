@@ -403,8 +403,8 @@
   .mTx b { font-size:16px; font-weight:600; } .mTx small { font-size:12.5px; color:#7A8794; margin-top:1px; }
   .mGo { font-size:22px; color:#B5C0CA; font-weight:500; }
   .mRow.red .mTx b { color:#C9372A; } .mRow.red .mGo { display:none; }
-  #donePop { position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center; background:rgba(20,30,45,.5); padding:16px; }
-  #donePop .dpCard { background:#fff; border-radius:18px; padding:18px; width:100%; max-width:380px; box-shadow:0 16px 48px rgba(16,32,52,.3); }
+  #donePop { position:fixed; inset:0; z-index:90; touch-action:manipulation; display:none; align-items:center; justify-content:center; background:rgba(20,30,45,.5); padding:16px; }
+  #donePop .dpCard { max-height:calc(100vh - 32px); overflow-y:auto; -webkit-overflow-scrolling:touch; background:#fff; border-radius:18px; padding:18px; width:100%; max-width:380px; box-shadow:0 16px 48px rgba(16,32,52,.3); }
   #donePop .dpT { font-size:20px; font-weight:800; color:var(--deep); }
   #donePop .dpQ { font-size:16px; color:#2D3A44; margin:4px 0 12px; }
   #donePop .dpWarn { font-size:13px; color:#8A4B12; font-weight:600; margin:-6px 0 12px; line-height:1.35; }
@@ -1920,11 +1920,13 @@
   }
   function closeDonePop() { var el = $('donePop'); if (el) el.style.display = 'none'; }
   function okDone(row) {
-    var el = $('donePop'), v = el.getAttribute('data-v'), st = $('dpStumps').checked;
-    leaveDraft(row).stumps = st ? 1 : 0; leaveDraft(row).ret = v === 'R' ? 1 : 0; closeDonePop(); pickDone(row, v === 'R' ? 'N' : v); renderStop();
+    var el = $('donePop'), v = el && el.getAttribute('data-v'), sb = $('dpStumps'), st = !!(sb && sb.checked);
+    closeDonePop();                                   // always close first so the screen never stays covered
+    try { leaveDraft(row).stumps = st ? 1 : 0; leaveDraft(row).ret = v === 'R' ? 1 : 0; if (v) pickDone(row, v === 'R' ? 'N' : v); } catch (e) {}
+    try { renderStop(); } catch (e) { toast('Saved your answer. Pull down or tap Refresh if the screen looks stuck.', true); }
   }
   function pickDone(row, v) {
-    leaveDraft(row).done = v; $('lvDone').value = v;
+    leaveDraft(row).done = v; if (!$('lvDone')) return; $('lvDone').value = v;
     Array.prototype.forEach.call(document.querySelectorAll('#lvDoneSeg button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'sel ' + (v === 'Y' ? 'y' : 'n') : ''; });
     $('lvDoneNote').classList.add('hide'); $('lvNotYet').classList.toggle('hide', v !== 'N'); $('lvBtn').disabled = false;
   }
