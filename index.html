@@ -1198,13 +1198,21 @@ if ('serviceWorker' in navigator) {
       busy(true); setTimeout(function () { busy(false); call(fn, args, okMsg); }, 400); return;
     }
     if (queue.length && fn !== 'getState') { toast('Wait until the saved punches have sent, then try again.', true); return; }
+    if (fn !== 'getState' && state && state.provisional && navigator.onLine !== false) {   // the screen opened before today's data arrived: wait for it
+      busy(true, 'Loading…'); var w0 = Date.now();
+      (function wait() { if (!(state && state.provisional) || Date.now() - w0 > 20000) { busy(false); call(fn, args, okMsg); } else setTimeout(wait, 300); })();
+      return;
+    }
     syncSeq++;                                   // any quiet refresh still on its way is now out of date
     if (fn === 'getState' && navigator.onLine === false && !args[1] && goOffline(args[0])) return;
-    busy(true, fn === 'getState' ? 'Loading…' : '');
+    // Speed: reloading the screen that's already showing (same crew, same day) updates in place with the small pill
+    var quiet = fn === 'getState' && state && !state.offline && !document.body.classList.contains('mgr') && !selfShown &&
+      (args[0] || '') === (leader || '') && (args[1] || '') === (state.isToday ? '' : (state.day || ''));
+    if (quiet) pill(true); else busy(true, fn === 'getState' ? 'Loading…' : '');
     var runner = GSR()
-      .withSuccessHandler(function (s) { busy(false); load(s); if (okMsg) toast(okMsg); })
+      .withSuccessHandler(function (s) { if (quiet) pill(false); else busy(false); load(s); if (okMsg) toast(okMsg); })
       .withFailureHandler(function (e) {
-        busy(false);
+        if (quiet) pill(false); else busy(false);
         if (fn === 'getState' && !args[1] && isNetErr(e) && goOffline(args[0])) return;
         if (isNotRoster(e)) { notRoster(e); return; }
         if (isNotLead(e)) { notLead(e); return; }
@@ -1251,11 +1259,26 @@ if ('serviceWorker' in navigator) {
   function mgrRun(fn, args, okMsg) {
     busy(true, 'Loading…');
     var r = GSR()
-      .withSuccessHandler(function (m) { busy(false); mgr = m; mgrPeriod = m.period; mgrAnchor = m.anchor; renderMgr(); if (okMsg) toast(okMsg); })
+      .withSuccessHandler(function (m) { busy(false); mgr = m; mgrPeriod = m.period; mgrAnchor = m.anchor; if (m && m.period) mgrSave(mgrKey(m.period, m.anchor), m); renderMgr(); if (okMsg) toast(okMsg); })
       .withFailureHandler(function (e) { busy(false); toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true); });
     r[fn].apply(r, args);
   }
-  function loadMgr() { mgrRun('managerView', [mgrPeriod, mgrAnchor || (state && state.today) || '']); }
+  var mgrMem = {};
+  function mgrKey(p, a) { return 'rte_mv_' + (localStorage.getItem('rte_mgr') ? 'm' : 'l') + '_' + p + '_' + a; }
+  function loadMgr() {
+    var a = mgrAnchor || (state && state.today) || '', k = mgrKey(mgrPeriod, a), hit = mgrMem[k];
+    if (!hit) try { hit = JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { hit = null; }
+    if (!hit || mgrEditing || mgrAdding) { mgrRun('managerView', [mgrPeriod, a]); return; }
+    mgr = hit; mgrPeriod = hit.period; mgrAnchor = hit.anchor; try { renderMgr(); } catch (e) { mgrRun('managerView', [mgrPeriod, a]); return; }
+    pill(true);                                        // Speed: last copy is up; freshen it quietly
+    GSR().withSuccessHandler(function (m) {
+      pill(false); mgrSave(k, m);
+      if (!document.body.classList.contains('mgr') || mgrEditing || mgrAdding || (mgr && (mgr.period !== m.period || mgr.anchor !== m.anchor))) return;
+      var ae = document.activeElement; if (ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)) return;
+      var y = window.scrollY; mgr = m; renderMgr(); window.scrollTo(0, y);
+    }).withFailureHandler(function () { pill(false); }).managerView(mgrPeriod, a);
+  }
+  function mgrSave(k, m) { mgrMem[k] = m; try { sessionStorage.setItem(k, JSON.stringify(m)); } catch (e) {} }
   function mgrGo(period, anchor) { mgrPeriod = period; mgrAnchor = anchor; mgrEditing = null; mgrAdding = false; loadMgr(); }
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function mgrStep(n) {
@@ -3886,6 +3909,9 @@ if ('serviceWorker' in navigator) {
     var cached = !!cs && !localStorage.getItem('rte_self');
     if (cached) { try { loadState(cs); renderGuides(); lastSync = 0; } catch (e) { cached = false; } }
     if (!cached && navigator.onLine === false && !localStorage.getItem('rte_self')) cached = goOffline(leader);
+    if (!cached && navigator.onLine !== false && !localStorage.getItem('rte_self') && !queue.length) {   // new day: show the screen now, fill it in when the server answers
+      try { var ps = offlineState(leader); if (ps) { ps.offline = false; ps.provisional = true; loadState(ps); renderGuides(); cached = true; } } catch (e) { cached = false; }
+    }
     if (navigator.onLine === false) offlineMode(true);
     if (queue.length) { flushQueue(); if (!cached) call('getState', [leader, null]); }
     else if (cached) quietRefresh();          // the screen is already up; freshen it in the background
