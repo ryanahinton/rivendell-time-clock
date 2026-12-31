@@ -50,7 +50,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbyX_i9XTI6MV6dsztEdFrVGtj
               if (n + 1 < tries) return setTimeout(function () { attempt(n + 1); }, 700);
               if (!bad) return;
               if (e && e.server) bad(e);
-              else if (timedOut) bad(new Error('The server took too long to answer. Try again in a moment.'));
+              else if (timedOut) bad(new Error('network error: no answer after 45 seconds'));   // weak signal: punches still save on the phone
               else bad(new Error('network error: ' + ((e && e.message) || e)));
             });
         })(0);
@@ -1082,7 +1082,9 @@ if ('serviceWorker' in navigator) {
 
   function isNetErr(e) {
     var m = String((e && e.message) || e || '');
-    return navigator.onLine === false || /network|http 0|connection|failed to fetch|timed? ?out|unreachable|offline/i.test(m);
+    // Only a request that never reached the server is a signal problem. The server's own messages (even ones that
+    // mention "timed out" or "connection") are shown as they are, so a real error is never called "no signal".
+    return navigator.onLine === false || /^network error:/i.test(m);
   }
   /** Crew-leader name + this phone's saved PIN, sent as the first argument of every crew call. */
   function withTok(args) {
