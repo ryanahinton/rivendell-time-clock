@@ -24,17 +24,36 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbyX_i9XTI6MV6dsztEdFrVGtj
       if (k === 'withUserObject') return function () { return runner(ok, bad); };
       return function () {
         var args = Array.prototype.slice.call(arguments);
-        var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
-        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                         body: JSON.stringify({ fn: k, args: args }), signal: ctl ? ctl.signal : undefined, redirect: 'follow' })
-          .then(function (r) { return r.json(); })
-          .then(function (res) {
-            clearTimeout(timer);
-            if (res && res.ok) { if (ok) ok(res.data); }
-            else if (bad) bad(new Error((res && res.error) || 'Something went wrong.'));
-          })
-          .catch(function (e) { clearTimeout(timer); if (bad) bad(new Error('network error: ' + ((e && e.message) || e))); });
+        // Reads are safe to ask twice: one quiet retry hides Google's occasional hiccup. Saves are never retried here.
+        var tries = /^(getState|managerView|managerNames|myHours|salaryWeek|pinStatus|productionStats|guideText)$/.test(String(k)) ? 2 : 1;
+        (function attempt(n) {
+          var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, timedOut = false;
+          var timer = setTimeout(function () { timedOut = true; if (ctl) ctl.abort(); }, 45000);
+          fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                           body: JSON.stringify({ fn: k, args: args }), signal: ctl ? ctl.signal : undefined, redirect: 'follow' })
+            .then(function (r) {
+              return r.text().then(function (txt) {
+                try { return JSON.parse(txt); }
+                catch (e) {                          // Google sent an error page instead of an answer: not a signal problem
+                  var t = (String(txt).match(/<title>([^<]*)<\/title>/i) || [])[1] || ('code ' + r.status);
+                  var err = new Error('The server had a problem (' + String(t).trim().slice(0, 80) + '). Try again in a moment.'); err.server = 1; throw err;
+                }
+              });
+            })
+            .then(function (res) {
+              clearTimeout(timer);
+              if (res && res.ok) { if (ok) ok(res.data); }
+              else if (bad) bad(new Error((res && res.error) || 'Something went wrong.'));
+            })
+            .catch(function (e) {
+              clearTimeout(timer);
+              if (n + 1 < tries) return setTimeout(function () { attempt(n + 1); }, 700);
+              if (!bad) return;
+              if (e && e.server) bad(e);
+              else if (timedOut) bad(new Error('The server took too long to answer. Try again in a moment.'));
+              else bad(new Error('network error: ' + ((e && e.message) || e)));
+            });
+        })(0);
       };
     } });
   }
