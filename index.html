@@ -1291,7 +1291,7 @@ if ('serviceWorker' in navigator) {
   function mgrRun(fn, args, okMsg) {
     busy(true, 'Loading…');
     var r = GSR()
-      .withSuccessHandler(function (m) { busy(false); mgr = m; mgrPeriod = m.period; mgrAnchor = m.anchor; if (m && m.period) mgrSave(mgrKey(m.period, m.anchor), m); renderMgr(); if (okMsg) toast(okMsg); })
+      .withSuccessHandler(function (m) { busy(false); mgr = m; mgrPeriod = m.period; mgrAnchor = m.anchor; if (m && m.period) mgrCache(mgrKey(m.period, m.anchor), m); renderMgr(); if (okMsg) toast(okMsg); })
       .withFailureHandler(function (e) { busy(false); toast(isNetErr(e) ? 'No signal right now. Try again when you have service.' : ((e && e.message) || String(e)), true); });
     r[fn].apply(r, args);
   }
@@ -1304,13 +1304,13 @@ if ('serviceWorker' in navigator) {
     mgr = hit; mgrPeriod = hit.period; mgrAnchor = hit.anchor; try { renderMgr(); } catch (e) { mgrRun('managerView', [mgrPeriod, a]); return; }
     pill(true);                                        // Speed: last copy is up; freshen it quietly
     GSR().withSuccessHandler(function (m) {
-      pill(false); mgrSave(k, m);
+      pill(false); mgrCache(k, m);
       if (!document.body.classList.contains('mgr') || mgrEditing || mgrAdding || (mgr && (mgr.period !== m.period || mgr.anchor !== m.anchor))) return;
       var ae = document.activeElement; if (ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)) return;
       var y = window.scrollY; mgr = m; renderMgr(); window.scrollTo(0, y);
     }).withFailureHandler(function () { pill(false); }).managerView(mgrPeriod, a);
   }
-  function mgrSave(k, m) { mgrMem[k] = m; try { sessionStorage.setItem(k, JSON.stringify(m)); } catch (e) {} }
+  function mgrCache(k, m) { mgrMem[k] = m; try { sessionStorage.setItem(k, JSON.stringify(m)); } catch (e) {} }
   function mgrGo(period, anchor) { mgrPeriod = period; mgrAnchor = anchor; mgrEditing = null; mgrAdding = false; loadMgr(); }
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function mgrStep(n) {
